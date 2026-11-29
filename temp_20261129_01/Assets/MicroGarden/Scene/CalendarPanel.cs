@@ -1,20 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using GameFramework.Task;
 using UnityEngine;
 
 namespace MicroGarden.Scene
 {
     /// <summary>
-    /// 日历面板：按种植起始日高亮“今天”，并按任务系统状态显示每天的完成情况。
+    /// 2D / 3D 通用日历面板：按种植起始日高亮“今天”，并按任务系统状态显示每天的完成情况。
     /// 未绑定任务系统时退化为“今天高亮 / 过去置灰”的静态日历。
+    /// 面板与格子可在编辑器中序列化，因此 2D 场景里直接摆放后也能在运行时刷新。
     /// </summary>
     public sealed class CalendarPanel : MonoBehaviour
     {
+        [Serializable]
         public sealed class CellView
         {
             public int DayIndex;
-            public MeshRenderer Renderer;
+            public Renderer Renderer;
         }
 
         private enum DayTaskState
@@ -25,15 +28,16 @@ namespace MicroGarden.Scene
             AllCompleted,
         }
 
-        private readonly List<CellView> _cells = new List<CellView>();
+        [SerializeField] private string _startDateText = string.Empty;
+        [SerializeField] private List<CellView> _cells = new List<CellView>();
+        [SerializeField] private Material _normalMaterial;
+        [SerializeField] private Material _todayMaterial;
+        [SerializeField] private Material _pastMaterial;
+        [SerializeField] private Material _completedMaterial;
+        [SerializeField] private Material _partialMaterial;
 
         private ITaskManager _tasks;
         private DateTime _startDate;
-        private Material _normalMaterial;
-        private Material _todayMaterial;
-        private Material _pastMaterial;
-        private Material _completedMaterial;
-        private Material _partialMaterial;
         private int _lastTodayIndex = int.MinValue;
         private int _lastSignature = int.MinValue;
 
@@ -41,6 +45,7 @@ namespace MicroGarden.Scene
             Material pastMaterial, Material completedMaterial, Material partialMaterial)
         {
             _startDate = startDate.Date;
+            _startDateText = startDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             _cells.Clear();
             if (cells != null)
             {
@@ -62,6 +67,19 @@ namespace MicroGarden.Scene
         {
             _tasks = taskManager;
             Refresh(true);
+        }
+
+        private void Awake()
+        {
+            if (_startDate == default(DateTime) && !string.IsNullOrEmpty(_startDateText))
+            {
+                DateTime parsed;
+                if (DateTime.TryParseExact(_startDateText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out parsed))
+                {
+                    _startDate = parsed;
+                }
+            }
         }
 
         private void Update()

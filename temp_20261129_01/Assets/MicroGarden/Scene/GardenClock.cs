@@ -8,10 +8,10 @@ namespace MicroGarden.Scene
     /// </summary>
     public sealed class GardenClock : MonoBehaviour
     {
-        private Transform _hourHand;
-        private Transform _minuteHand;
-        private Transform _secondHand;
-        private TextMesh _digitalText;
+        [SerializeField] private Transform _hourHand;
+        [SerializeField] private Transform _minuteHand;
+        [SerializeField] private Transform _secondHand;
+        [SerializeField] private TextMesh _digitalText;
         private int _lastSecond = -1;
 
         public void Setup(Transform hourHand, Transform minuteHand, Transform secondHand, TextMesh digitalText)
