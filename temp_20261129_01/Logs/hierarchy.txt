@@ -1,0 +1,143 @@
+MicroGarden2D  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+  主相机  pos=(0.00, 0.00, -10.00) local=(0.00, 0.00, -10.00) scale=(1.00, 1.00, 1.00) active=True
+  天空与太阳  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    天空  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(18.00, 11.00, 1.00) active=True  sprite=White color=RGBA(0.737, 0.866, 0.960, 1.000) size=1x1
+    太阳  pos=(-0.91, 4.31, 0.00) local=(-0.91, 4.31, 0.00) scale=(9.00, 9.00, 1.00) active=True  sprite=Knob color=RGBA(1.000, 0.900, 0.497, 1.000) size=0.2x0.2
+    阳光0  pos=(-0.91, 5.61, 0.00) local=(-0.91, 5.61, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光1  pos=(0.00, 5.23, 0.00) local=(0.00, 5.23, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光2  pos=(0.39, 4.31, 0.00) local=(0.39, 4.31, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光3  pos=(0.00, 3.39, 0.00) local=(0.00, 3.39, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光4  pos=(-0.91, 3.01, 0.00) local=(-0.91, 3.01, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光5  pos=(-1.83, 3.39, 0.00) local=(-1.83, 3.39, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光6  pos=(-2.21, 4.31, 0.00) local=(-2.21, 4.31, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+    阳光7  pos=(-1.83, 5.23, 0.00) local=(-1.83, 5.23, 0.00) scale=(0.10, 0.50, 1.00) active=True  sprite=White color=RGBA(1.000, 0.900, 0.497, 1.000) size=1x1
+  阳台  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    墙面  pos=(0.00, 0.55, 0.00) local=(0.00, 0.55, 0.00) scale=(17.80, 4.60, 1.00) active=True  sprite=White color=RGBA(1.000, 0.996, 0.986, 1.000) size=1x1
+    窗框  pos=(0.00, 1.70, 0.00) local=(0.00, 1.70, 0.00) scale=(3.30, 1.95, 1.00) active=True  sprite=White color=RGBA(0.960, 0.950, 0.920, 1.000) size=1x1
+    窗玻璃  pos=(0.00, 1.70, 0.00) local=(0.00, 1.70, 0.00) scale=(2.95, 1.60, 1.00) active=True  sprite=White color=RGBA(0.600, 0.800, 0.940, 1.000) size=1x1
+    窗竖梃  pos=(0.00, 1.70, 0.00) local=(0.00, 1.70, 0.00) scale=(0.07, 1.60, 1.00) active=True  sprite=White color=RGBA(0.960, 0.950, 0.920, 1.000) size=1x1
+    窗横梃  pos=(0.00, 1.70, 0.00) local=(0.00, 1.70, 0.00) scale=(2.95, 0.07, 1.00) active=True  sprite=White color=RGBA(0.960, 0.950, 0.920, 1.000) size=1x1
+    地面  pos=(0.00, -3.00, 0.00) local=(0.00, -3.00, 0.00) scale=(17.80, 3.80, 1.00) active=True  sprite=White color=RGBA(0.560, 0.410, 0.290, 1.000) size=1x1
+    踢脚线  pos=(0.00, -1.18, 0.00) local=(0.00, -1.18, 0.00) scale=(17.80, 0.14, 1.00) active=True  sprite=White color=RGBA(0.780, 0.700, 0.580, 1.000) size=1x1
+    栏杆扶手  pos=(0.00, -1.50, 0.00) local=(0.00, -1.50, 0.00) scale=(17.80, 0.16, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱0  pos=(-8.50, -3.05, 0.00) local=(-8.50, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱1  pos=(-6.80, -3.05, 0.00) local=(-6.80, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱2  pos=(-5.10, -3.05, 0.00) local=(-5.10, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱3  pos=(-3.40, -3.05, 0.00) local=(-3.40, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱4  pos=(-1.70, -3.05, 0.00) local=(-1.70, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱5  pos=(0.00, -3.05, 0.00) local=(0.00, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱6  pos=(1.70, -3.05, 0.00) local=(1.70, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱7  pos=(3.40, -3.05, 0.00) local=(3.40, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱8  pos=(5.10, -3.05, 0.00) local=(5.10, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱9  pos=(6.80, -3.05, 0.00) local=(6.80, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+    栏杆柱10  pos=(8.50, -3.05, 0.00) local=(8.50, -3.05, 0.00) scale=(0.10, 3.10, 1.00) active=True  sprite=White color=RGBA(0.460, 0.640, 0.560, 1.000) size=1x1
+  盆栽  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    花盆  pos=(2.80, -1.95, 0.00) local=(2.80, -1.95, 0.00) scale=(1.80, 1.35, 1.00) active=True  sprite=White color=RGBA(0.720, 0.360, 0.220, 1.000) size=1x1
+    花盆边沿  pos=(2.80, -1.32, 0.00) local=(2.80, -1.32, 0.00) scale=(1.95, 0.22, 1.00) active=True  sprite=White color=RGBA(0.650, 0.310, 0.190, 1.000) size=1x1
+    土壤  pos=(2.80, -1.28, 0.00) local=(2.80, -1.28, 0.00) scale=(1.60, 0.18, 1.00) active=True  sprite=White color=RGBA(0.240, 0.160, 0.110, 1.000) size=1x1
+    主茎  pos=(2.80, 0.25, 0.00) local=(2.80, 0.25, 0.00) scale=(0.10, 2.80, 1.00) active=True  sprite=White color=RGBA(0.240, 0.500, 0.220, 1.000) size=1x1
+    叶子1  pos=(2.25, -0.15, 0.00) local=(2.25, -0.15, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.280, 0.620, 0.270, 1.000) size=0.2x0.2
+    叶子2  pos=(3.35, 0.15, 0.00) local=(3.35, 0.15, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.370, 0.710, 0.330, 1.000) size=0.2x0.2
+    叶子3  pos=(2.20, 0.45, 0.00) local=(2.20, 0.45, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.280, 0.620, 0.270, 1.000) size=0.2x0.2
+    叶子4  pos=(3.40, 0.75, 0.00) local=(3.40, 0.75, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.370, 0.710, 0.330, 1.000) size=0.2x0.2
+    叶子5  pos=(2.35, 1.05, 0.00) local=(2.35, 1.05, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.280, 0.620, 0.270, 1.000) size=0.2x0.2
+    叶子6  pos=(3.25, 1.35, 0.00) local=(3.25, 1.35, 0.00) scale=(5.25, 2.10, 1.00) active=True  sprite=Knob color=RGBA(0.370, 0.710, 0.330, 1.000) size=0.2x0.2
+    小番茄1  pos=(2.45, 0.05, 0.00) local=(2.45, 0.05, 0.00) scale=(1.50, 1.50, 1.00) active=True  sprite=Knob color=RGBA(0.850, 0.160, 0.130, 1.000) size=0.2x0.2
+    小番茄2  pos=(3.20, 0.35, 0.00) local=(3.20, 0.35, 0.00) scale=(1.30, 1.30, 1.00) active=True  sprite=Knob color=RGBA(0.850, 0.160, 0.130, 1.000) size=0.2x0.2
+    小番茄3  pos=(2.65, 0.85, 0.00) local=(2.65, 0.85, 0.00) scale=(1.20, 1.20, 1.00) active=True  sprite=Knob color=RGBA(0.850, 0.160, 0.130, 1.000) size=0.2x0.2
+  工具桌  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    桌面  pos=(-5.20, -1.55, 0.00) local=(-5.20, -1.55, 0.00) scale=(3.40, 0.16, 1.00) active=True  sprite=White color=RGBA(0.450, 0.310, 0.190, 1.000) size=1x1
+    桌腿左  pos=(-6.60, -2.55, 0.00) local=(-6.60, -2.55, 0.00) scale=(0.16, 1.90, 1.00) active=True  sprite=White color=RGBA(0.450, 0.310, 0.190, 1.000) size=1x1
+    桌腿右  pos=(-3.80, -2.55, 0.00) local=(-3.80, -2.55, 0.00) scale=(0.16, 1.90, 1.00) active=True  sprite=White color=RGBA(0.450, 0.310, 0.190, 1.000) size=1x1
+  园艺工具  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    浇水壶  pos=(-5.60, -1.15, 0.00) local=(-5.60, -1.15, 0.00) scale=(0.85, 0.65, 1.00) active=True  sprite=White color=RGBA(0.240, 0.550, 0.360, 1.000) size=1x1
+    壶嘴  pos=(-5.05, -0.98, 0.00) local=(-5.05, -0.98, 0.00) scale=(0.12, 0.55, 1.00) active=True  sprite=White color=RGBA(0.240, 0.550, 0.360, 1.000) size=1x1
+    壶柄  pos=(-6.00, -0.98, 0.00) local=(-6.00, -0.98, 0.00) scale=(0.45, 0.10, 1.00) active=True  sprite=White color=RGBA(0.240, 0.550, 0.360, 1.000) size=1x1
+    铲柄  pos=(-4.55, -1.20, 0.00) local=(-4.55, -1.20, 0.00) scale=(0.45, 0.10, 1.00) active=True  sprite=White color=RGBA(0.720, 0.220, 0.200, 1.000) size=1x1
+    铲头  pos=(-4.08, -1.12, 0.00) local=(-4.08, -1.12, 0.00) scale=(0.45, 0.22, 1.00) active=True  sprite=White color=RGBA(0.680, 0.700, 0.730, 1.000) size=1x1
+    剪刀刃A  pos=(-3.48, -1.05, 0.00) local=(-3.48, -1.05, 0.00) scale=(0.08, 0.55, 1.00) active=True  sprite=White color=RGBA(0.680, 0.700, 0.730, 1.000) size=1x1
+    剪刀刃B  pos=(-3.48, -1.05, 0.00) local=(-3.48, -1.05, 0.00) scale=(0.08, 0.55, 1.00) active=True  sprite=White color=RGBA(0.680, 0.700, 0.730, 1.000) size=1x1
+    剪刀轴  pos=(-3.48, -1.05, 0.00) local=(-3.48, -1.05, 0.00) scale=(0.70, 0.70, 1.00) active=True  sprite=Knob color=RGBA(0.720, 0.220, 0.200, 1.000) size=0.2x0.2
+    剪刀柄A  pos=(-3.62, -1.38, 0.00) local=(-3.62, -1.38, 0.00) scale=(0.07, 0.32, 1.00) active=True  sprite=White color=RGBA(0.720, 0.220, 0.200, 1.000) size=1x1
+    剪刀柄B  pos=(-3.34, -1.38, 0.00) local=(-3.34, -1.38, 0.00) scale=(0.07, 0.32, 1.00) active=True  sprite=White color=RGBA(0.720, 0.220, 0.200, 1.000) size=1x1
+  日历  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    日历底板  pos=(-5.40, 1.05, 0.00) local=(-5.40, 1.05, 0.00) scale=(3.60, 2.10, 1.00) active=True  sprite=White color=RGBA(0.990, 0.970, 0.920, 1.000) size=1x1
+    日历标题  pos=(-5.40, 1.86, -0.50) local=(-5.40, 1.86, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第1天  pos=(-6.60, 1.45, 0.00) local=(-6.60, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号1  pos=(-6.60, 1.45, -0.50) local=(-6.60, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第2天  pos=(-6.20, 1.45, 0.00) local=(-6.20, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号2  pos=(-6.20, 1.45, -0.50) local=(-6.20, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第3天  pos=(-5.80, 1.45, 0.00) local=(-5.80, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号3  pos=(-5.80, 1.45, -0.50) local=(-5.80, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第4天  pos=(-5.40, 1.45, 0.00) local=(-5.40, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号4  pos=(-5.40, 1.45, -0.50) local=(-5.40, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第5天  pos=(-5.00, 1.45, 0.00) local=(-5.00, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号5  pos=(-5.00, 1.45, -0.50) local=(-5.00, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第6天  pos=(-4.60, 1.45, 0.00) local=(-4.60, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号6  pos=(-4.60, 1.45, -0.50) local=(-4.60, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第7天  pos=(-4.20, 1.45, 0.00) local=(-4.20, 1.45, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号7  pos=(-4.20, 1.45, -0.50) local=(-4.20, 1.45, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第8天  pos=(-6.60, 1.05, 0.00) local=(-6.60, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号8  pos=(-6.60, 1.05, -0.50) local=(-6.60, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第9天  pos=(-6.20, 1.05, 0.00) local=(-6.20, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号9  pos=(-6.20, 1.05, -0.50) local=(-6.20, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第10天  pos=(-5.80, 1.05, 0.00) local=(-5.80, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号10  pos=(-5.80, 1.05, -0.50) local=(-5.80, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第11天  pos=(-5.40, 1.05, 0.00) local=(-5.40, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号11  pos=(-5.40, 1.05, -0.50) local=(-5.40, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第12天  pos=(-5.00, 1.05, 0.00) local=(-5.00, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号12  pos=(-5.00, 1.05, -0.50) local=(-5.00, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第13天  pos=(-4.60, 1.05, 0.00) local=(-4.60, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号13  pos=(-4.60, 1.05, -0.50) local=(-4.60, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第14天  pos=(-4.20, 1.05, 0.00) local=(-4.20, 1.05, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号14  pos=(-4.20, 1.05, -0.50) local=(-4.20, 1.05, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第15天  pos=(-6.60, 0.65, 0.00) local=(-6.60, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号15  pos=(-6.60, 0.65, -0.50) local=(-6.60, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第16天  pos=(-6.20, 0.65, 0.00) local=(-6.20, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号16  pos=(-6.20, 0.65, -0.50) local=(-6.20, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第17天  pos=(-5.80, 0.65, 0.00) local=(-5.80, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号17  pos=(-5.80, 0.65, -0.50) local=(-5.80, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第18天  pos=(-5.40, 0.65, 0.00) local=(-5.40, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号18  pos=(-5.40, 0.65, -0.50) local=(-5.40, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第19天  pos=(-5.00, 0.65, 0.00) local=(-5.00, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号19  pos=(-5.00, 0.65, -0.50) local=(-5.00, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第20天  pos=(-4.60, 0.65, 0.00) local=(-4.60, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号20  pos=(-4.60, 0.65, -0.50) local=(-4.60, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第21天  pos=(-4.20, 0.65, 0.00) local=(-4.20, 0.65, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号21  pos=(-4.20, 0.65, -0.50) local=(-4.20, 0.65, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第22天  pos=(-6.60, 0.25, 0.00) local=(-6.60, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号22  pos=(-6.60, 0.25, -0.50) local=(-6.60, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第23天  pos=(-6.20, 0.25, 0.00) local=(-6.20, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号23  pos=(-6.20, 0.25, -0.50) local=(-6.20, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第24天  pos=(-5.80, 0.25, 0.00) local=(-5.80, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号24  pos=(-5.80, 0.25, -0.50) local=(-5.80, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第25天  pos=(-5.40, 0.25, 0.00) local=(-5.40, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号25  pos=(-5.40, 0.25, -0.50) local=(-5.40, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第26天  pos=(-5.00, 0.25, 0.00) local=(-5.00, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号26  pos=(-5.00, 0.25, -0.50) local=(-5.00, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第27天  pos=(-4.60, 0.25, 0.00) local=(-4.60, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号27  pos=(-4.60, 0.25, -0.50) local=(-4.60, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+    第28天  pos=(-4.20, 0.25, 0.00) local=(-4.20, 0.25, 0.00) scale=(0.32, 0.32, 1.00) active=True  sprite=White color=RGBA(1.000, 1.000, 1.000, 1.000) size=1x1
+    日号28  pos=(-4.20, 0.25, -0.50) local=(-4.20, 0.25, -0.50) scale=(1.00, 1.00, 1.00) active=True
+  时钟  pos=(0.00, 0.00, 0.00) local=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) active=True
+    钟框  pos=(5.35, 1.45, 0.00) local=(5.35, 1.45, 0.00) scale=(10.25, 10.25, 1.00) active=True  sprite=Knob color=RGBA(0.450, 0.330, 0.220, 1.000) size=0.2x0.2
+    钟面  pos=(5.35, 1.45, 0.00) local=(5.35, 1.45, 0.00) scale=(9.00, 9.00, 1.00) active=True  sprite=Knob color=RGBA(0.990, 0.980, 0.950, 1.000) size=0.2x0.2
+    刻度0  pos=(5.35, 2.13, 0.00) local=(5.35, 2.13, 0.00) scale=(0.06, 0.20, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度1  pos=(5.69, 2.04, 0.00) local=(5.69, 2.04, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度2  pos=(5.94, 1.79, 0.00) local=(5.94, 1.79, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度3  pos=(6.03, 1.45, 0.00) local=(6.03, 1.45, 0.00) scale=(0.06, 0.20, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度4  pos=(5.94, 1.11, 0.00) local=(5.94, 1.11, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度5  pos=(5.69, 0.86, 0.00) local=(5.69, 0.86, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度6  pos=(5.35, 0.77, 0.00) local=(5.35, 0.77, 0.00) scale=(0.06, 0.20, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度7  pos=(5.01, 0.86, 0.00) local=(5.01, 0.86, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度8  pos=(4.76, 1.11, 0.00) local=(4.76, 1.11, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度9  pos=(4.67, 1.45, 0.00) local=(4.67, 1.45, 0.00) scale=(0.06, 0.20, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度10  pos=(4.76, 1.79, 0.00) local=(4.76, 1.79, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    刻度11  pos=(5.01, 2.04, 0.00) local=(5.01, 2.04, 0.00) scale=(0.06, 0.12, 1.00) active=True  sprite=White color=RGBA(0.300, 0.300, 0.300, 1.000) size=1x1
+    时针  pos=(5.35, 1.45, -0.05) local=(5.35, 1.45, -0.05) scale=(1.00, 1.00, 1.00) active=True
+      时针条  pos=(5.54, 1.29, -0.05) local=(0.00, 0.25, 0.00) scale=(0.09, 0.50, 1.00) active=True  sprite=White color=RGBA(0.150, 0.150, 0.150, 1.000) size=1x1
+    分针  pos=(5.35, 1.45, -0.05) local=(5.35, 1.45, -0.05) scale=(1.00, 1.00, 1.00) active=True
+      分针条  pos=(5.67, 1.28, -0.05) local=(0.00, 0.36, 0.00) scale=(0.07, 0.72, 1.00) active=True  sprite=White color=RGBA(0.200, 0.200, 0.200, 1.000) size=1x1
+    秒针  pos=(5.35, 1.45, -0.05) local=(5.35, 1.45, -0.05) scale=(1.00, 1.00, 1.00) active=True
+      秒针条  pos=(5.15, 1.09, -0.05) local=(0.00, 0.41, 0.00) scale=(0.04, 0.82, 1.00) active=True  sprite=White color=RGBA(0.800, 0.150, 0.150, 1.000) size=1x1
+    数字时间  pos=(5.35, 0.28, -0.50) local=(5.35, 0.28, -0.50) scale=(1.00, 1.00, 1.00) active=True

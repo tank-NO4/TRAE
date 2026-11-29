@@ -76,7 +76,7 @@ namespace MicroGarden.Scene
             float t = Mathf.Clamp01((time - 6f) / 14f);
             float arc = Mathf.Sin(t * Mathf.PI);
 
-            Vector3 sunPosition = new Vector3(Mathf.Lerp(-6.4f, 6.4f, t), 2.85f + arc * 1.5f, 0f);
+            Vector3 sunPosition = new Vector3(Mathf.Lerp(-6.4f, 3.8f, t), 2.85f + arc * 1.5f, 0f);
             Color sunColor = Gradient(new Color(1f, 0.72f, 0.36f), new Color(1f, 0.93f, 0.52f),
                 new Color(1f, 0.5f, 0.26f), t);
             Color skyColor = Gradient(new Color(0.84f, 0.9f, 0.96f), new Color(0.72f, 0.86f, 0.96f),

@@ -339,7 +339,7 @@
 -analyzer:"D:/language/2022.3.62f3c1/Editor/Data/Tools/Unity.SourceGenerators/Unity.Properties.SourceGenerator.dll"
 -analyzer:"D:/language/2022.3.62f3c1/Editor/Data/Tools/Unity.SourceGenerators/Unity.SourceGenerators.dll"
 "Assets/MicroGarden/Editor/MicroGardenSceneGenerator.cs"
-"Assets/MicroGarden/Editor/MicroGardenSunSetup.cs"
+"Assets/MicroGarden/Editor/TempSceneTools.cs"
 -langversion:9.0
 /deterministic
 /optimize+

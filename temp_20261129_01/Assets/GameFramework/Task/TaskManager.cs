@@ -178,6 +178,57 @@ namespace GameFramework.Task
             CheckPendingCompletions();
         }
 
+        public TaskInstance AddRuntimeTask(TaskDefinition definition)
+        {
+            if (definition == null)
+            {
+                throw new GameFrameworkException("Task definition is invalid.");
+            }
+
+            if (_tasksById.ContainsKey(definition.Id))
+            {
+                return null;
+            }
+
+            TaskInstance instance = new TaskInstance(definition);
+            _tasks.Add(instance);
+            _tasksById.Add(definition.Id, instance);
+
+            if (definition.TriggerEventId != 0)
+            {
+                List<TaskInstance> list;
+                if (!_tasksByTriggerEvent.TryGetValue(definition.TriggerEventId, out list))
+                {
+                    list = new List<TaskInstance>();
+                    _tasksByTriggerEvent.Add(definition.TriggerEventId, list);
+                }
+
+                list.Add(instance);
+            }
+
+            if (Calendar != null && Calendar.IsDayReached(definition.UnlockDayIndex))
+            {
+                instance.Status = TaskStatus.Unlocked;
+            }
+
+            return instance;
+        }
+
+        public bool UndoTask(string taskId)
+        {
+            TaskInstance instance = GetTask(taskId);
+            if (instance == null || instance.Status != TaskStatus.Completed)
+            {
+                return false;
+            }
+
+            instance.Progress = 0;
+            instance.Status = TaskStatus.Unlocked;
+            _eventManager.Fire(this,
+                new TaskProgressUpdatedEventArgs(instance.Definition.Id, 0, instance.Definition.TargetProgress));
+            return true;
+        }
+
         public bool TryCompleteTask(string taskId)
         {
             TaskInstance instance = GetTask(taskId);

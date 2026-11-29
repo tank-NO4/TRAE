@@ -1,8 +1,21 @@
 using System;
+using System.Collections.Generic;
 using GameFramework.Task;
 
 namespace GameSample.MicroGarden
 {
+    /// <summary>
+    /// “加到今天”的急救任务记录。日期 + 建议编号用于按天去重。
+    /// </summary>
+    [Serializable]
+    public sealed class EmergencyTaskSaveData
+    {
+        public string date = string.Empty;
+        public string adviceId = string.Empty;
+        public string title = string.Empty;
+        public string description = string.Empty;
+    }
+
     /// <summary>
     /// 微菜园存档。字段保持 public + [Serializable]，兼容 Unity JsonUtility。
     /// </summary>
@@ -17,5 +30,6 @@ namespace GameSample.MicroGarden
         public string careTime = string.Empty;
         public int assistantQuestionCount;
         public TaskSaveData taskSave;
+        public List<EmergencyTaskSaveData> emergencyTasks = new List<EmergencyTaskSaveData>();
     }
 }

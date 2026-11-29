@@ -24,6 +24,12 @@ namespace GameFramework.Task
         /// <summary>手动勾选/完成。手动任务直接置为完成，事件任务需进度达标。</summary>
         bool TryCompleteTask(string taskId);
 
+        /// <summary>撤销勾选（仅对已完成任务生效）。</summary>
+        bool UndoTask(string taskId);
+
+        /// <summary>运行期追加任务（如急救建议转成的今日待办）。重复 Id 返回 null。</summary>
+        TaskInstance AddRuntimeTask(TaskDefinition definition);
+
         TaskSaveData GetSaveData();
 
         void ApplySaveData(TaskSaveData saveData);

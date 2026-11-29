@@ -230,7 +230,18 @@ namespace GameSample.MicroGarden
                 return false;
             }
 
-            bool completed = _taskManager.TryCompleteTask(taskId);
+            TaskInstance task = _taskManager.GetTask(taskId);
+            if (task == null)
+            {
+                return false;
+            }
+
+            if (!task.IsCompleted && !task.Definition.IsManual)
+            {
+                _taskManager.NotifyEvent(task.Definition.TriggerEventId);
+            }
+
+            bool completed = task.IsCompleted || _taskManager.TryCompleteTask(taskId);
             if (completed)
             {
                 Save();
@@ -239,10 +250,143 @@ namespace GameSample.MicroGarden
             return completed;
         }
 
+        public bool UndoTask(string taskId)
+        {
+            if (!_save.planted || _calendar == null)
+            {
+                return false;
+            }
+
+            bool undone = _taskManager.UndoTask(taskId);
+            if (undone)
+            {
+                Save();
+            }
+
+            return undone;
+        }
+
         public AssistantAnswer Ask(string question)
         {
             _save.assistantQuestionCount++;
             return _assistant.Answer(question);
+        }
+
+        /// <summary>今天是否仍在 28 天计划内（用于“加到今天”）。</summary>
+        public bool IsTodayInPlan
+        {
+            get { return _save.planted && _calendar != null && !_calendar.IsFinished; }
+        }
+
+        public int TodayIndex
+        {
+            get { return _calendar == null ? -1 : _calendar.DayIndex; }
+        }
+
+        public IReadOnlyList<TaskInstance> GetTasksOfDay(int dayIndex)
+        {
+            return _taskManager.GetTasksOfDay(dayIndex);
+        }
+
+        /// <summary>某天的完成情况：总数 / 已完成数。</summary>
+        public void GetDayProgress(int dayIndex, out int completed, out int total)
+        {
+            completed = 0;
+            total = 0;
+            if (_calendar == null)
+            {
+                return;
+            }
+
+            IReadOnlyList<TaskInstance> tasks = _taskManager.GetTasksOfDay(dayIndex);
+            total = tasks.Count;
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                if (tasks[i].Status == TaskStatus.Completed)
+                {
+                    completed++;
+                }
+            }
+        }
+
+        /// <summary>当天是否至少有一项任务且全部完成（用于叶片章）。</summary>
+        public bool IsDayStamped(int dayIndex)
+        {
+            int completed;
+            int total;
+            GetDayProgress(dayIndex, out completed, out total);
+            return total > 0 && completed == total;
+        }
+
+        public bool IsAdviceAddedToday(string adviceId)
+        {
+            return GetTodayAdviceTask(adviceId) != null;
+        }
+
+        public string GetTodayAdviceTaskId(string adviceId)
+        {
+            TaskInstance task = GetTodayAdviceTask(adviceId);
+            return task == null ? string.Empty : task.Definition.Id;
+        }
+
+        /// <summary>
+        /// 把急救建议转成今天的待办。同一天同一条建议只加入一次。
+        /// </summary>
+        public bool AddEmergencyAdviceToToday(EmergencyAdvice advice, out string taskId)
+        {
+            taskId = string.Empty;
+            if (advice == null || !IsTodayInPlan)
+            {
+                return false;
+            }
+
+            if (GetTodayAdviceTask(advice.Id) != null)
+            {
+                return false;
+            }
+
+            int dayIndex = _calendar.DayIndex;
+            string dateText = _calendar.GetDate(dayIndex).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            string id = BuildEmergencyTaskId(dateText, advice.Id);
+            TaskDefinition definition = new TaskDefinition(id, advice.TaskTitle, advice.TaskDescription, dayIndex,
+                0, 1, null, false);
+            TaskInstance task = _taskManager.AddRuntimeTask(definition);
+            if (task == null)
+            {
+                return false;
+            }
+
+            if (_save.emergencyTasks == null)
+            {
+                _save.emergencyTasks = new List<EmergencyTaskSaveData>();
+            }
+
+            _save.emergencyTasks.Add(new EmergencyTaskSaveData
+            {
+                date = dateText,
+                adviceId = advice.Id,
+                title = advice.TaskTitle,
+                description = advice.TaskDescription,
+            });
+            taskId = id;
+            Save();
+            return true;
+        }
+
+        private TaskInstance GetTodayAdviceTask(string adviceId)
+        {
+            if (_calendar == null || string.IsNullOrEmpty(adviceId))
+            {
+                return null;
+            }
+
+            string dateText = _calendar.GetDate(_calendar.DayIndex).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            return _taskManager.GetTask(BuildEmergencyTaskId(dateText, adviceId));
+        }
+
+        private static string BuildEmergencyTaskId(string dateText, string adviceId)
+        {
+            return "E" + dateText.Replace("-", string.Empty) + "_" + adviceId;
         }
 
         public void Save()
@@ -278,6 +422,11 @@ namespace GameSample.MicroGarden
             _calendar = new PlantingCalendar(_time, startDate);
             _taskManager.Initialize(MicroGardenTaskCatalog.Build(careTime), _calendar);
 
+            if (restore)
+            {
+                RestoreEmergencyTasks();
+            }
+
             if (restore && _save.taskSave != null)
             {
                 _taskManager.ApplySaveData(_save.taskSave);
@@ -290,6 +439,47 @@ namespace GameSample.MicroGarden
             else
             {
                 _procedureManager.ChangeProcedure<ProcedureWeeklyPlan>();
+            }
+        }
+
+        /// <summary>存档里的急救任务先恢复成运行期任务，再套用完成记录。</summary>
+        private void RestoreEmergencyTasks()
+        {
+            if (_save.emergencyTasks == null)
+            {
+                _save.emergencyTasks = new List<EmergencyTaskSaveData>();
+                return;
+            }
+
+            for (int i = 0; i < _save.emergencyTasks.Count; i++)
+            {
+                EmergencyTaskSaveData record = _save.emergencyTasks[i];
+                if (record == null || string.IsNullOrEmpty(record.date) || string.IsNullOrEmpty(record.adviceId))
+                {
+                    continue;
+                }
+
+                DateTime date;
+                if (!DateTime.TryParseExact(record.date, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                        DateTimeStyles.None, out date))
+                {
+                    continue;
+                }
+
+                int dayIndex = (date.Date - _calendar.StartDate).Days;
+                if (dayIndex < 0 || dayIndex >= PlantingCalendar.TotalDays)
+                {
+                    continue;
+                }
+
+                string id = BuildEmergencyTaskId(record.date, record.adviceId);
+                if (_taskManager.GetTask(id) != null)
+                {
+                    continue;
+                }
+
+                _taskManager.AddRuntimeTask(new TaskDefinition(id, record.title, record.description, dayIndex, 0, 1,
+                    null, false));
             }
         }
 
