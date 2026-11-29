@@ -362,6 +362,7 @@
 "Assets/MicroGarden/Scene/CalendarPanel.cs"
 "Assets/MicroGarden/Scene/GardenClock.cs"
 "Assets/MicroGarden/Scene/MicroGardenSceneBuilder.cs"
+"Assets/MicroGarden/Scene/SunCycle.cs"
 -langversion:9.0
 /deterministic
 /optimize+
