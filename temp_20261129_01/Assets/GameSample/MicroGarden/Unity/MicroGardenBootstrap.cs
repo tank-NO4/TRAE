@@ -4,6 +4,7 @@ using GameFramework.Event;
 using GameFramework.Save;
 using GameFramework.Task;
 using GameFramework.Time;
+using MicroGarden.Scene;
 using UnityEngine;
 
 namespace GameSample.MicroGarden.Unity
@@ -34,6 +35,16 @@ namespace GameSample.MicroGarden.Unity
         private void Update()
         {
             _game.Update(Time.deltaTime, Time.unscaledDeltaTime);
+        }
+
+        private void Start()
+        {
+            // 场景里的日历由 MicroGardenSceneBuilder 生成，这里把任务系统接上去。
+            CalendarPanel panel = FindObjectOfType<CalendarPanel>();
+            if (panel != null)
+            {
+                panel.BindTasks(_game.Tasks);
+            }
         }
 
         private void OnApplicationPause(bool pause)

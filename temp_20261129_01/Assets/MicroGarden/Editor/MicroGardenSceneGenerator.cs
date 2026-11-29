@@ -7,7 +7,8 @@ namespace MicroGarden.EditorTools
 {
     /// <summary>
     /// 菜单入口：Tools/微菜园/生成示例场景。
-    /// 生成一个包含 MicroGardenSceneBuilder 的空场景并保存，进入 Play 后自动搭建房间与陈设。
+    /// 生成一个包含场景生成器与任务玩法的空场景并保存，进入 Play 后自动搭建房间与陈设，
+    /// 并把日历格接到任务系统上。
     /// </summary>
     public static class MicroGardenSceneGenerator
     {
@@ -26,12 +27,13 @@ namespace MicroGarden.EditorTools
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GameObject root = new GameObject("MicroGardenScene");
             root.AddComponent<MicroGarden.Scene.MicroGardenSceneBuilder>();
+            root.AddComponent<GameSample.MicroGarden.Unity.MicroGardenBootstrap>();
 
             EnsureFolder(SceneFolder);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.Refresh();
-            Debug.Log("已生成场景：" + ScenePath + "。进入 Play 模式即可看到房间、盆栽、日历、时钟与园艺工具。");
+            Debug.Log("已生成场景：" + ScenePath + "。进入 Play 模式即可看到房间、盆栽、日历、时钟与园艺工具，日历格会随任务完成状态变色。");
         }
 
         private static void EnsureFolder(string path)

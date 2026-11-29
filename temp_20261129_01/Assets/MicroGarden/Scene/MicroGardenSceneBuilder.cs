@@ -256,8 +256,10 @@ namespace MicroGarden.Scene
             Transform calendar = CreateGroup(transform, "日历");
             Material board = GetMaterial("CalendarBoard", new Color(0.97f, 0.95f, 0.9f));
             Material normal = GetMaterial("CalendarCell", new Color(0.93f, 0.92f, 0.88f));
-            Material past = GetMaterial("CalendarCellPast", new Color(0.68f, 0.82f, 0.66f));
+            Material past = GetMaterial("CalendarCellPast", new Color(0.78f, 0.78f, 0.74f));
             Material today = GetMaterial("CalendarCellToday", new Color(0.96f, 0.66f, 0.3f));
+            Material completed = GetMaterial("CalendarCellCompleted", new Color(0.36f, 0.62f, 0.33f));
+            Material partial = GetMaterial("CalendarCellPartial", new Color(0.82f, 0.84f, 0.55f));
 
             Vector3 center = new Vector3(-1.6f, 2f, 2.92f);
             CreatePrimitive("日历底板", PrimitiveType.Cube, calendar, center, new Vector3(2.55f, 1.55f, 0.06f),
@@ -290,7 +292,7 @@ namespace MicroGarden.Scene
             }
 
             CalendarPanel panel = calendar.gameObject.AddComponent<CalendarPanel>();
-            panel.Setup(GetPlantingStartDate(), cells, normal, today, past);
+            panel.Setup(GetPlantingStartDate(), cells, normal, today, past, completed, partial);
         }
 
         private void BuildClock()

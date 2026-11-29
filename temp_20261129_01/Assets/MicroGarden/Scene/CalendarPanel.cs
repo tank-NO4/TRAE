@@ -1,9 +1,13 @@
+using System;
+using System.Collections.Generic;
+using GameFramework.Task;
 using UnityEngine;
 
 namespace MicroGarden.Scene
 {
     /// <summary>
-    /// 日历面板：按种植起始日高亮“今天”，并把已经过去的日期置灰。
+    /// 日历面板：按种植起始日高亮“今天”，并按任务系统状态显示每天的完成情况。
+    /// 未绑定任务系统时退化为“今天高亮 / 过去置灰”的静态日历。
     /// </summary>
     public sealed class CalendarPanel : MonoBehaviour
     {
@@ -13,17 +17,28 @@ namespace MicroGarden.Scene
             public MeshRenderer Renderer;
         }
 
-        private readonly System.Collections.Generic.List<CellView> _cells =
-            new System.Collections.Generic.List<CellView>();
+        private enum DayTaskState
+        {
+            NoTasks,
+            None,
+            Partial,
+            AllCompleted,
+        }
 
-        private System.DateTime _startDate;
+        private readonly List<CellView> _cells = new List<CellView>();
+
+        private ITaskManager _tasks;
+        private DateTime _startDate;
         private Material _normalMaterial;
         private Material _todayMaterial;
         private Material _pastMaterial;
-        private int _lastDayIndex = int.MinValue;
+        private Material _completedMaterial;
+        private Material _partialMaterial;
+        private int _lastTodayIndex = int.MinValue;
+        private int _lastSignature = int.MinValue;
 
-        public void Setup(System.DateTime startDate, System.Collections.Generic.List<CellView> cells,
-            Material normalMaterial, Material todayMaterial, Material pastMaterial)
+        public void Setup(DateTime startDate, List<CellView> cells, Material normalMaterial, Material todayMaterial,
+            Material pastMaterial, Material completedMaterial, Material partialMaterial)
         {
             _startDate = startDate.Date;
             _cells.Clear();
@@ -35,6 +50,17 @@ namespace MicroGarden.Scene
             _normalMaterial = normalMaterial;
             _todayMaterial = todayMaterial;
             _pastMaterial = pastMaterial;
+            _completedMaterial = completedMaterial;
+            _partialMaterial = partialMaterial;
+            Refresh(true);
+        }
+
+        /// <summary>
+        /// 绑定任务系统：日历格会按“当天任务全部完成 / 部分完成 / 未开始”变色。
+        /// </summary>
+        public void BindTasks(ITaskManager taskManager)
+        {
+            _tasks = taskManager;
             Refresh(true);
         }
 
@@ -50,13 +76,25 @@ namespace MicroGarden.Scene
 
         private void Refresh(bool force)
         {
-            int todayIndex = (System.DateTime.Now.Date - _startDate).Days;
-            if (!force && todayIndex == _lastDayIndex)
+            if (_tasks != null && _tasks.Calendar != null)
+            {
+                DateTime taskStartDate = _tasks.Calendar.StartDate;
+                if (taskStartDate != _startDate)
+                {
+                    _startDate = taskStartDate;
+                }
+            }
+
+            int todayIndex = (DateTime.Now.Date - _startDate).Days;
+            int signature = ComputeSignature(todayIndex);
+            if (!force && todayIndex == _lastTodayIndex && signature == _lastSignature)
             {
                 return;
             }
 
-            _lastDayIndex = todayIndex;
+            _lastTodayIndex = todayIndex;
+            _lastSignature = signature;
+
             for (int i = 0; i < _cells.Count; i++)
             {
                 CellView cell = _cells[i];
@@ -65,18 +103,93 @@ namespace MicroGarden.Scene
                     continue;
                 }
 
-                Material material = _normalMaterial;
-                if (cell.DayIndex == todayIndex)
+                cell.Renderer.sharedMaterial = ResolveMaterial(cell.DayIndex, todayIndex);
+            }
+        }
+
+        private Material ResolveMaterial(int dayIndex, int todayIndex)
+        {
+            if (dayIndex > todayIndex)
+            {
+                return _normalMaterial;
+            }
+
+            DayTaskState state = GetDayState(dayIndex);
+            if (state == DayTaskState.AllCompleted)
+            {
+                return _completedMaterial;
+            }
+
+            if (state == DayTaskState.Partial)
+            {
+                return _partialMaterial;
+            }
+
+            return dayIndex == todayIndex ? _todayMaterial : _pastMaterial;
+        }
+
+        private DayTaskState GetDayState(int dayIndex)
+        {
+            if (_tasks == null)
+            {
+                return DayTaskState.NoTasks;
+            }
+
+            IReadOnlyList<TaskInstance> dayTasks = _tasks.GetTasksOfDay(dayIndex);
+            if (dayTasks.Count == 0)
+            {
+                return DayTaskState.NoTasks;
+            }
+
+            int completed = 0;
+            int started = 0;
+            for (int i = 0; i < dayTasks.Count; i++)
+            {
+                TaskInstance task = dayTasks[i];
+                if (task.Status == TaskStatus.Completed)
                 {
-                    material = _todayMaterial;
+                    completed++;
                 }
-                else if (cell.DayIndex < todayIndex)
+                else if (task.Status != TaskStatus.Locked)
                 {
-                    material = _pastMaterial;
+                    started++;
+                }
+            }
+
+            if (completed == dayTasks.Count)
+            {
+                return DayTaskState.AllCompleted;
+            }
+
+            if (completed > 0 || started > 0)
+            {
+                return DayTaskState.Partial;
+            }
+
+            return DayTaskState.None;
+        }
+
+        private int ComputeSignature(int todayIndex)
+        {
+            if (_tasks == null)
+            {
+                return 0;
+            }
+
+            int hash = 17;
+            IReadOnlyList<TaskInstance> tasks = _tasks.Tasks;
+            for (int i = 0; i < tasks.Count; i++)
+            {
+                TaskInstance task = tasks[i];
+                if (task.Definition.UnlockDayIndex > todayIndex)
+                {
+                    continue;
                 }
 
-                cell.Renderer.sharedMaterial = material;
+                hash = hash * 31 + (int)task.Status * 7 + task.Progress;
             }
+
+            return hash;
         }
     }
 }
