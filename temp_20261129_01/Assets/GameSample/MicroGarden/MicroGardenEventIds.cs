@@ -11,5 +11,6 @@ namespace GameSample.MicroGarden
         public const int Prune = 104;
         public const int Pollinate = 105;
         public const int Harvest = 106;
+        public const int LoosenSoil = 107;
     }
 }

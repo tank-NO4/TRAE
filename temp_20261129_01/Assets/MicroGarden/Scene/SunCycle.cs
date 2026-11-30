@@ -19,7 +19,9 @@ namespace MicroGarden.Scene
         public SpriteRenderer skyRenderer;
         public SpriteRenderer wallRenderer;
         public Camera targetCamera;
-        public bool useSystemTime = true;
+        public bool useSystemTime;
+        private const float DayLengthSeconds = 30f;
+        public event Action DayElapsed;
 
         [Header("光芒旋转速度")]
         public float rayRotationSpeed = 12f;
@@ -70,8 +72,27 @@ namespace MicroGarden.Scene
             }
         }
 
+        private Sprite _dayArt;
+        private Sprite _nightArt;
+
+        private static Sprite LoadSkyArt(string name)
+        {
+            Texture2D texture = Resources.Load<Texture2D>("MicroGarden/Art/Scene/" + name);
+            if (texture == null) return null;
+            return Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                new Vector2(0.5f, 0.5f), texture.width / 1.75f);
+        }
+
+        private void OnDestroy()
+        {
+            if (_dayArt != null) Destroy(_dayArt);
+            if (_nightArt != null) Destroy(_nightArt);
+        }
+
         private void Start()
         {
+            _dayArt = LoadSkyArt("BalconySun");
+            _nightArt = LoadSkyArt("BalconyMoon");
             _currentSunPos = _targetSunPos;
             _currentSunColor = _targetSunColor;
             _currentSkyColor = _targetSkyColor;
@@ -84,7 +105,7 @@ namespace MicroGarden.Scene
             }
             else
             {
-                Apply(12, 0, true);
+                Apply(0, 0, true);
             }
 
             _initialized = true;
@@ -109,19 +130,14 @@ namespace MicroGarden.Scene
             }
             else
             {
-                // 虚拟时间平滑推进（秒与分自然走动）
-                _virtualSecondTimer += Time.deltaTime;
-                if (_virtualSecondTimer >= 60f)
-                {
-                    _virtualSecondTimer -= 60f;
-                    _currentMinute++;
-                    if (_currentMinute >= 60)
-                    {
-                        _currentMinute = 0;
-                        _currentHour = (_currentHour + 1) % 24;
-                    }
-                    Apply(_currentHour, _currentMinute, false);
-                }
+                const float secondsPerDay = 86400f;
+                float seconds = _currentHour * 3600f + _currentMinute * 60f + _virtualSecondTimer
+                    + Time.deltaTime * (secondsPerDay / DayLengthSeconds);
+                bool newDay = seconds >= secondsPerDay;
+                seconds %= secondsPerDay;
+                _virtualSecondTimer = seconds % 60f;
+                Apply((int)(seconds / 3600f), (int)(seconds / 60f) % 60, false);
+                if (newDay) DayElapsed?.Invoke();
             }
 
             // 平滑插值动画（使得日出/正午/日落切换如丝般顺滑自然）
@@ -209,11 +225,11 @@ namespace MicroGarden.Scene
         {
             _currentHour = Mathf.Clamp(hour, 0, 23);
             _currentMinute = Mathf.Clamp(minute, 0, 59);
-            float time = _currentHour + _currentMinute / 60f;
+            float time = _currentHour + (_currentMinute + _virtualSecondTimer / 60f) / 60f;
 
             if (time < 5.5f || time >= 20.5f)
             {
-                ApplyNightInternal();
+                ApplyNightInternal(time);
             }
             else
             {
@@ -269,10 +285,11 @@ namespace MicroGarden.Scene
             _targetSunScale = 1f + arc * 0.18f;
         }
 
-        private void ApplyNightInternal()
+        private void ApplyNightInternal(float time)
         {
             // 月夜：高悬中天，柔和银蓝冷色
-            _targetSunPos = new Vector3(0.5f, 4.4f, 0f);
+            float t = Mathf.Repeat(time - 20.5f, 24f) / 9f;
+            _targetSunPos = new Vector3(Mathf.Lerp(4.2f, -6.5f, t), 2.5f + Mathf.Sin(t * Mathf.PI) * 1.9f, 0f);
             _targetSunColor = new Color(0.88f, 0.93f, 1f, 0.95f);
             _targetSkyColor = new Color(0.12f, 0.16f, 0.28f, 1f);
             _targetWallColor = new Color(0.72f, 0.76f, 0.88f, 1f);
@@ -281,16 +298,28 @@ namespace MicroGarden.Scene
 
         private void RenderSunState()
         {
+            bool hasPaintedSprite = false;
             // 太阳主体渲染
             if (sunRenderer != null)
             {
                 sunRenderer.transform.localPosition = _currentSunPos;
                 sunRenderer.transform.localScale = Vector3.one * _currentSunScale;
-                sunRenderer.color = _currentSunColor;
+                int minute = _currentHour * 60 + _currentMinute;
+                Sprite art = minute >= 330 && minute < 1230 ? _dayArt : _nightArt;
+                if (art != null)
+                {
+                    sunRenderer.sprite = art;
+                    sunRenderer.color = Color.Lerp(Color.white, _currentSunColor, 0.34f);
+                    if (rayTransforms != null)
+                        foreach (Transform ray in rayTransforms)
+                            if (ray != null && ray.gameObject.activeSelf) ray.gameObject.SetActive(false);
+                    hasPaintedSprite = true;
+                }
+                else sunRenderer.color = _currentSunColor;
             }
 
             // 太阳光芒渲染（8 道光芒围绕太阳缓慢旋转）
-            if (rayTransforms != null)
+            if (!hasPaintedSprite && rayTransforms != null)
             {
                 int rayCount = rayTransforms.Length;
                 for (int i = 0; i < rayCount; i++)

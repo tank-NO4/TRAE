@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using GameFramework;
 using GameFramework.Event;
@@ -40,8 +40,8 @@ namespace GameSample.MicroGarden.Unity
         private MicroGardenGame _game;
         private const float ReferenceWidth = 1280f;
         private const float ReferenceHeight = 720f;
-        private const float NotebookTabWidth = 62f;
-        private const int ToolCount = 5;
+        private const float NotebookTabWidth = 116f;
+        private const int ToolCount = 6;
         private Camera _camera;
         private Rect _safeArea;
         private Rect _gardenViewport;
@@ -54,7 +54,8 @@ namespace GameSample.MicroGarden.Unity
         private Vector2 _scrollStart;
         private bool _wateringSelected;
         private float _wateringStart = -1f;
-        private float _soilWetUntil;
+        private Texture2D _wetSoil, _drySoil;
+        private bool _inspectWiltSoil;
         private bool _scrollPressed;
         private bool _scrollDragging;
         private Collider2D _plantCollider;
@@ -86,6 +87,14 @@ namespace GameSample.MicroGarden.Unity
         private int _viewWeek = 0;
         private Vector2 _taskScrollPos;
         private Vector2 _emergencyScrollPos;
+        private EmergencyTaskSaveData _focusedReminder;
+        private EmergencyTaskSaveData _editingReminder;
+        private string _reminderDraft;
+        private int _heightDraft = -1;
+        private string _heightDay;
+        private bool _rulerOpen;
+        private GUIStyle _controlCaption;
+        private Rect _rulerBounds, _reminderBounds;
         private string _expandedDetailTaskId = string.Empty;
 
         // ---------- 首次设置向导临时状态 ----------
@@ -126,6 +135,7 @@ namespace GameSample.MicroGarden.Unity
         private Texture2D _texWateringCan;
         private Texture2D _texPruner;
         private Texture2D _texTrowel;
+        private Texture2D _texRake;
         private Texture2D _texSprayer;
         private Texture2D _texWaterDrop;
         private Texture2D _texWaterRipple;
@@ -161,6 +171,8 @@ namespace GameSample.MicroGarden.Unity
             _eventManager.Subscribe(TaskCompletedEventArgs.EventId, OnTaskCompleted);
 
             _game.Boot();
+            _visitorSun = FindObjectOfType<SunCycle>();
+            if (_visitorSun != null) _visitorSun.DayElapsed += OnGardenDayElapsed;
 
             _camera = Camera.main;
             if (_camera == null)
@@ -283,8 +295,15 @@ namespace GameSample.MicroGarden.Unity
             _game.Save();
         }
 
+        private void OnGardenDayElapsed()
+        {
+            if (_game.SaveData.planted && _game.TodayIndex < PlantingCalendar.TotalDays - 1)
+                AdvanceDay();
+        }
+
         private void OnDestroy()
         {
+            if (_visitorSun != null) _visitorSun.DayElapsed -= OnGardenDayElapsed;
             if (_eventManager != null)
             {
                 _eventManager.Shutdown();
@@ -417,10 +436,16 @@ namespace GameSample.MicroGarden.Unity
                 return;
             }
 
-            if (!_notebookOpen && !_wateringSelected) DrawBalconyDiscoveries();
+            _rulerBounds = _reminderBounds = Rect.zero;
+            if (!_notebookOpen && !_wateringSelected)
+            {
+                DrawPotJournal();
+                if (!_notebookOpen && !_rulerOpen) DrawBalconyDiscoveries();
+            }
             DrawWateringGesture();
             Event evt = Event.current;
             if (!_notebookOpen && evt.type == EventType.MouseDown && evt.button == 0
+                && !_rulerBounds.Contains(evt.mousePosition) && !_reminderBounds.Contains(evt.mousePosition)
                 && !GetRightControlsRect().Contains(evt.mousePosition)
                 && !GetToolBarRect().Contains(evt.mousePosition))
             {
@@ -477,8 +502,8 @@ namespace GameSample.MicroGarden.Unity
             Color oldBg = GUI.backgroundColor;
             GUI.backgroundColor = _notebookOpen ? OrangeBtnColor : Color.white;
 
-            string btnText = _notebookOpen ? "✕ 收起手账" : string.Format("📖 养护手账 [{0}/{1}]", completed, total);
-            if (GUI.Button(btnRect, btnText, _styleActionBtn))
+            string btnText = _notebookOpen ? "✕ 收起手账" : string.Format(" 养护手账 [{0}/{1}]", completed, total);
+            if (DrawPaperButton(btnRect, btnText))
             {
                 _notebookOpen = !_notebookOpen;
             }
@@ -487,24 +512,24 @@ namespace GameSample.MicroGarden.Unity
             // 若弹窗未展开，旁边配一个植物急救快速调出按钮与太阳光影切换按钮
             if (!_notebookOpen)
             {
-                Rect emBtnRect = new Rect(rightX, btnRect.yMax + 10f, btnW, 50f);
-                if (GUI.Button(emBtnRect, "🌱 植物急救", _styleActionBtn))
+                Rect emBtnRect = new Rect(rightX, btnRect.yMax + 10f, btnW, 60f);
+                if (DrawPaperButton(emBtnRect, "植物急救"))
                 {
                     OpenEmergencyTab();
                 }
 
-                Rect sunBtnRect = new Rect(rightX, emBtnRect.yMax + 8f, btnW, 46f);
-                if (GUI.Button(sunBtnRect, "☀️ 太阳光影切换", _styleActionBtn))
+                Rect sunBtnRect = new Rect(rightX, emBtnRect.yMax + 8f, btnW, 60f);
+                if (DrawPaperButton(sunBtnRect, "切换日照"))
                 {
                     CycleSunTime();
                 }
 
                 PlantStageView view = GetPlantStageView();
                 bool isYellow = view != null && view.IsYellow;
-                Rect yellowBtnRect = new Rect(rightX, sunBtnRect.yMax + 8f, btnW, 46f);
+                Rect yellowBtnRect = new Rect(rightX, sunBtnRect.yMax + 8f, btnW, 60f);
                 GUI.backgroundColor = isYellow ? new Color(1f, 0.88f, 0.45f, 1f) : Color.white;
-                string leafStatusText = isYellow ? "🍂 叶子发黄 (点此变绿)" : "🍃 叶片鲜绿 (点此变黄)";
-                if (GUI.Button(yellowBtnRect, leafStatusText, _styleActionBtn))
+                string leafStatusText = isYellow ? "黄叶 · 切为绿叶" : "绿叶 · 切为黄叶";
+                if (DrawPaperButton(yellowBtnRect, leafStatusText))
                 {
                     if (view != null)
                     {
@@ -526,26 +551,26 @@ namespace GameSample.MicroGarden.Unity
                 float halfW = (btnW - 6f) * 0.5f;
                 float dayY = yellowBtnRect.yMax + 8f;
 
-                Rect prevDayRect = new Rect(rightX, dayY, halfW, 46f);
-                Rect nextDayRect = new Rect(rightX + halfW + 6f, dayY, halfW, 46f);
+                Rect prevDayRect = new Rect(rightX, dayY, halfW, 60f);
+                Rect nextDayRect = new Rect(rightX + halfW + 6f, dayY, halfW, 60f);
 
                 GUI.backgroundColor = CardBgColor;
-                if (GUI.Button(prevDayRect, "⏪ 上一天", _styleActionBtn))
+                if (DrawPaperButton(prevDayRect, "上一天"))
                 {
                     PreviousDay();
                 }
 
                 GUI.backgroundColor = TealColor;
-                if (GUI.Button(nextDayRect, "⏩ 下一天", _styleActionBtn))
+                if (DrawPaperButton(nextDayRect, "下一天"))
                 {
                     AdvanceDay();
                 }
                 GUI.backgroundColor = oldBg;
 
                 // 当前种植第几天状态按钮（点击直接翻开四周日历手账）
-                Rect dateTagRect = new Rect(rightX, prevDayRect.yMax + 6f, btnW, 38f);
+                Rect dateTagRect = new Rect(rightX, prevDayRect.yMax + 6f, btnW, 56f);
                 GUI.backgroundColor = new Color(0.96f, 0.94f, 0.90f, 0.95f);
-                if (GUI.Button(dateTagRect, string.Format("📅 种植第 {0} 天 ({1})", today + 1, curDateText), _styleActionBtn))
+                if (DrawPaperButton(dateTagRect, string.Format("种植第 {0} 天 ({1})", today + 1, curDateText)))
                 {
                     OpenCalendarTab();
                 }
@@ -664,8 +689,15 @@ namespace GameSample.MicroGarden.Unity
                 TryAutoCompleteMatchingTodayTask(102, "🔍 仔细观察了番茄植株，新叶挺立舒展，长势良好！");
             });
 
-            // 5. 养护手账小工具（一键调出/收起手账弹窗）
-            DrawSingleToolButton(new Rect(startX + (toolW + spacing) * 4f, iconY, toolW, toolH), _texPanel, "手账", () =>
+            DrawSingleToolButton(new Rect(startX + (toolW + spacing) * 4f, iconY, toolW, toolH), _texRake, "松土", () =>
+            {
+                _game.LoosenSoil();
+                TriggerVisualFx("loosen");
+                TryAutoCompleteMatchingTodayTask(MicroGardenEventIds.LoosenSoil, "已轻轻耙松表土。");
+            });
+
+            // 养护手账小工具（一键调出/收起手账弹窗）
+            DrawSingleToolButton(new Rect(startX + (toolW + spacing) * 5f, iconY, toolW, toolH), _texPanel, "手账", () =>
             {
                 _notebookOpen = !_notebookOpen;
             });
@@ -717,7 +749,7 @@ namespace GameSample.MicroGarden.Unity
             // 点击外部遮罩直接收起手账
             if (Event.current.type == EventType.MouseDown)
             {
-                Rect hitZone = new Rect(modalX - 70f, modalY - 24f, modalW + 90f, modalH + 48f);
+                Rect hitZone = new Rect(modalX - tabW - 4f, modalY - 24f, modalW + tabW + 24f, modalH + 48f);
                 if (!hitZone.Contains(Event.current.mousePosition))
                 {
                     _notebookOpen = false;
@@ -873,33 +905,25 @@ namespace GameSample.MicroGarden.Unity
         }
 
         // ---------- 左侧凸出书签标签（参考图侧边主线/支线标签样式，改为阳台养护逻辑） ----------
+        private static readonly string[] TabNames = { "今日\n打理", "四周\n日历", "植物\n急救", "阳台\n见闻" };
+
         private void DrawSideTabs(Rect bookRect, float tabW)
         {
-            float tabH = 108f;
-            float startY = bookRect.y + 70f;
-            float tabX = bookRect.x - tabW + 6f;
-
-            string[] tabNames = { "今日\n打理", "四周\n日历", "植物\n急救", "阳台\n见闻" };
-            Color[] tabColors = {
-                new Color(0.94f, 0.54f, 0.22f, 1f), // 温暖琥珀橙（今日打理）
-                new Color(0.28f, 0.62f, 0.52f, 1f), // 清新竹青绿（四周日历）
-                new Color(0.82f, 0.35f, 0.28f, 1f), TealLightColor  // 柔和珊瑚红（植物急救）
-            };
-
-            for (int i = 0; i < tabNames.Length; i++)
+            const float height = 82f;
+            const float gap = 12f;
+            float startY = bookRect.center.y - (TabNames.Length * height + (TabNames.Length - 1) * gap) * 0.5f;
+            for (int i = 0; i < TabNames.Length; i++)
             {
-                bool isActive = _currentTab == i;
-                float curX = isActive ? tabX - 6f : tabX;
-                float curW = isActive ? tabW + 10f : tabW;
-                Rect tabRect = new Rect(curX, startY + i * (tabH + 12f), curW, tabH);
-
-                Color oldBg = GUI.backgroundColor;
-                GUI.backgroundColor = isActive ? tabColors[i] : new Color(0.78f, 0.74f, 0.68f, 1f);
-                if (GUI.Button(tabRect, tabNames[i], isActive ? _styleTabActive : _styleTabNormal))
-                {
-                    _currentTab = i;
-                }
-                GUI.backgroundColor = oldBg;
+                bool active = i == _currentTab;
+                float width = active ? tabW : tabW - 10f;
+                Rect tab = new Rect(bookRect.x - width, startY + i * (height + gap), width, height);
+                Color tint = GUI.color;
+                if (active) GUI.color = tint * new Color(1f, 0.83f, 0.57f);
+                if (_texButton != null) GUI.DrawTexture(tab, _texButton, ScaleMode.StretchToFill);
+                else Fill(tab, PaperColor);
+                GUI.color = tint;
+                GUI.Label(tab, TabNames[i], active ? _styleTabActive : _styleTabNormal);
+                if (GUI.Button(tab, GUIContent.none, GUIStyle.none)) _currentTab = i;
             }
         }
 
@@ -1229,6 +1253,11 @@ namespace GameSample.MicroGarden.Unity
             // 执行对应工具动作并触发动态特效
             switch (task.Definition.TriggerEventId)
             {
+                case MicroGardenEventIds.LoosenSoil:
+                    _game.LoosenSoil();
+                    TriggerVisualFx("loosen");
+                    ShowToast("已完成松土与查虫");
+                    break;
                 case 101:
                     _game.Water();
                     TriggerVisualFx("water");
@@ -1249,9 +1278,15 @@ namespace GameSample.MicroGarden.Unity
                     TriggerVisualFx("observe");
                     ShowToast("🔍 仔细观察叶片，小番茄长势健康！");
                     break;
+                case MicroGardenEventIds.Pollinate:
+                    _game.Pollinate();
+                    ShowToast("已记录人工授粉");
+                    break;
+                case MicroGardenEventIds.Harvest:
+                    _game.HarvestFruit();
+                    ShowToast("已记录采收");
+                    break;
                 default:
-                    _game.Observe();
-                    TriggerVisualFx("observe");
                     ShowToast("✓ 认真记录与打理完毕：" + task.Definition.Title);
                     break;
             }
@@ -1281,19 +1316,6 @@ namespace GameSample.MicroGarden.Unity
                 }
             }
 
-            // 若当天只有1个未完成任务且未匹配到，也允许顺手完成
-            if (match == null)
-            {
-                for (int i = 0; i < tasks.Count; i++)
-                {
-                    if (tasks[i].Status != TaskStatus.Completed)
-                    {
-                        match = tasks[i];
-                        break;
-                    }
-                }
-            }
-
             if (match != null)
             {
                 _game.ForceCompleteTask(match.Definition.Id);
@@ -1314,6 +1336,7 @@ namespace GameSample.MicroGarden.Unity
         {
             switch (eventId)
             {
+                case MicroGardenEventIds.LoosenSoil: return _texRake;
                 case 101: return _texWateringCan; // 浇水
                 case 104: return _texPruner;      // 修枝打杈
                 case 103: return _texTrowel;      // 施肥松土
@@ -1596,6 +1619,15 @@ namespace GameSample.MicroGarden.Unity
                     GUI.matrix = oldMat;
                 }
             }
+            else if (_activeFxType == "loosen")
+            {
+                if (_texRake != null)
+                {
+                    float sweep = 22f * Mathf.Sin(progress * Mathf.PI * 4f);
+                    GUI.DrawTexture(new Rect(soilPos.x - 38f + sweep, soilPos.y - 60f, 76f, 76f),
+                        _texRake, ScaleMode.ScaleToFit, true);
+                }
+            }
             else if (_activeFxType == "fertilize")
             {
                 // ==========================================
@@ -1714,6 +1746,8 @@ namespace GameSample.MicroGarden.Unity
         // ==========================================
         private void OpenEmergencyTab()
         {
+            _focusedReminder = null;
+            _editingReminder = null;
             _notebookOpen = true; // 弹出手账大弹窗！
             _currentTab = 2;      // 翻到第 3 个急救标签
             _symptom = EmergencySymptom.None;
@@ -1734,7 +1768,6 @@ namespace GameSample.MicroGarden.Unity
         private void EnsureDiscoveryArt()
         {
             if (_milestoneImages != null) return;
-            _visitorSun = FindObjectOfType<SunCycle>();
             _beeIcon = Resources.Load<Texture2D>("MicroGarden/Art/Scene/BalconyBee");
             _mothIcon = Resources.Load<Texture2D>("MicroGarden/Art/Scene/BalconyMoth");
             _fruitIcon = Resources.Load<Texture2D>("MicroGarden/Art/Scene/FirstTomato");
@@ -1767,7 +1800,7 @@ namespace GameSample.MicroGarden.Unity
             bool flowering = day >= 14 && day < 21 && _viewWeek == 2;
             if ((!moth && !flowering) || _visitorCollected || _visitorClock < 2f || _visitorClock > 18f) return;
             Vector2 offset = new Vector2(-92f + 8f * Mathf.Sin(_visitorClock), -35f);
-            if (TapDiscovery(leaves + offset, moth ? _mothIcon : _beeIcon, moth ? "窗边飞蛾" : "访花小蜂"))
+            if (TapDiscovery(leaves + offset, moth ? _mothIcon : _beeIcon, null))
             {
                 _visitorCollected = true;
                 bool first = string.IsNullOrEmpty(moth ? save.mothSeenDate : save.beeSeenDate);
@@ -1785,11 +1818,116 @@ namespace GameSample.MicroGarden.Unity
         {
             Rect target = new Rect(center.x - 54f, center.y - 35f, 108f, 84f);
             if (icon != null) GUI.DrawTexture(new Rect(center.x - 27f, target.y, 54f, 54f), icon, ScaleMode.ScaleToFit);
-            GUI.Label(new Rect(target.x, target.y + 52f, target.width, 32f), label, _styleSmallBrown);
+            if (label != null) GUI.Label(new Rect(target.x, target.y + 52f, target.width, 32f), label, _styleSmallBrown);
             Event evt = Event.current;
             if (evt.type != EventType.MouseDown || evt.button != 0 || !target.Contains(evt.mousePosition)) return false;
             evt.Use();
             return true;
+        }
+
+        private void DrawPotJournal()
+        {
+            Vector2 leaves, soil;
+            GetPlantScreenPos(out leaves, out soil);
+            // The plant art is authored on a 640 px canvas. The stem meets soil at (318, 440).
+            var plant = GetPlantStageView();
+            var renderer = plant != null ? plant.GetComponent<SpriteRenderer>() : null;
+            float step = Mathf.Max(1f, (soil.y - leaves.y) / 50f);
+            if (renderer != null && renderer.sprite != null && _camera != null)
+            {
+                var sprite = renderer.sprite;
+                Vector2 basePixel = Vector2.Scale(new Vector2(318f / 640f, 200f / 640f), sprite.rect.size);
+                Vector2 local = (basePixel - sprite.pivot) / sprite.pixelsPerUnit;
+                soil = ScreenToLayout(_camera.WorldToScreenPoint(renderer.transform.TransformPoint(local)));
+                Vector2 next = local + Vector2.up * (3f * sprite.rect.height / 640f / sprite.pixelsPerUnit);
+                step = Mathf.Max(0.01f, soil.y - ScreenToLayout(_camera.WorldToScreenPoint(
+                    renderer.transform.TransformPoint(next))).y);
+            }
+            float x = Mathf.Max(42f, soil.x - 95f * step / 1.75f);
+            Rect handle = new Rect(Mathf.Clamp(x - 105f, 8f, _layoutSize.x - 172f),
+                Mathf.Min(soil.y + 12f, GetToolBarRect().y - 60f), 164f, 54f);
+            _rulerBounds = handle;
+            if (DrawPaperButton(handle, _rulerOpen ? "收起量尺" : "量株高"))
+            {
+                _rulerOpen = !_rulerOpen;
+                if (_rulerOpen) ShowToast("从盆土起量，把青线拖到最高的叶尖，松手记录");
+            }
+            if (_rulerOpen) DrawHeightRuler(x, soil, step);
+
+            var records = _game.SaveData.emergencyTasks;
+            if (records == null) return;
+            foreach (var record in records)
+            {
+                if (record == null || string.IsNullOrEmpty(record.reminder)
+                    || !_game.IsReadyForFollowUp(record)) continue;
+                _reminderBounds = new Rect(Mathf.Clamp(soil.x + 40f, 10f, _layoutSize.x - 200f),
+                    Mathf.Clamp(soil.y + 20f, 10f, GetToolBarRect().y - 52f), 188f, 48f);
+                string preview = record.reminder.Length > 8 ? record.reminder.Substring(0, 8) + "…" : record.reminder;
+                if (GUI.Button(_reminderBounds, "纸条 · " + preview, _styleActionBtn))
+                {
+                    OpenEmergencyTab();
+                    _focusedReminder = record;
+                    _emergencyScrollPos = Vector2.zero;
+                }
+                break;
+            }
+        }
+
+        private void DrawHeightRuler(float x, Vector2 soil, float step)
+        {
+            var save = _game.SaveData;
+            var marks = save.heightMarks;
+            string today = DateTime.Today.ToString("yyyy-MM-dd");
+            var latest = marks != null && marks.Count > 0 ? marks[marks.Count - 1] : null;
+            if (_heightDay != today)
+            {
+                _heightDay = today;
+                _heightDraft = latest == null ? 10 : latest.centimeters;
+            }
+            float bottom = soil.y;
+            float top = Mathf.Max(8f, bottom - 150f * step);
+            Rect track = Rect.MinMaxRect(x - 28f, top - 6f, soil.x + 40f, bottom + 8f);
+            Fill(new Rect(x - 7f, top, 14f, bottom - top + 8f), MutedBrown);
+            Fill(new Rect(x - 5f, top, 10f, bottom - top + 5f), new Color(0.79f, 0.62f, 0.41f));
+            for (int cm = 0; cm <= 150; cm += 10)
+            {
+                float tickY = bottom - cm * step;
+                if (tickY < top) break;
+                Fill(new Rect(x - 5f, tickY, cm % 50 == 0 ? 11f : 6f, 1.5f), InkDark);
+            }
+            if (latest != null)
+                Fill(new Rect(x - 12f, Mathf.Max(top, bottom - latest.centimeters * step), 24f, 3f), TomatoColor);
+
+            Event evt = Event.current;
+            int id = GUIUtility.GetControlID(752390, FocusType.Passive, track);
+            EventType type = evt.GetTypeForControl(id);
+            bool pressed = type == EventType.MouseDown && evt.button == 0 && track.Contains(evt.mousePosition);
+            bool released = type == EventType.MouseUp && GUIUtility.hotControl == id;
+            if (pressed || released || (type == EventType.MouseDrag && GUIUtility.hotControl == id))
+            {
+                GUIUtility.hotControl = released ? 0 : id;
+                _heightDraft = Mathf.Clamp(Mathf.RoundToInt((bottom - evt.mousePosition.y) / step), 0, 150);
+                evt.Use();
+            }
+            float guideY = Mathf.Max(top, bottom - _heightDraft * step);
+            Fill(new Rect(x - 12f, guideY - 2f, 24f, 5f), TealColor);
+            for (float dash = x + 12f; dash < soil.x + 38f; dash += 12f)
+                Fill(new Rect(dash, guideY, 7f, 2f), TealColor);
+            Rect reading = new Rect(Mathf.Max(2f, x - 111f), guideY - 22f, 99f, 44f);
+            DrawWoodPlaque(reading, _heightDraft + " cm");
+            if (released)
+            {
+                if (marks == null) save.heightMarks = marks = new List<MicroGardenSaveData.HeightMark>();
+                var entry = marks.Find(mark => mark.date == today);
+                if (entry == null)
+                {
+                    entry = new MicroGardenSaveData.HeightMark { date = today };
+                    marks.Add(entry);
+                }
+                entry.centimeters = _heightDraft;
+                _game.Save();
+                ShowToast("记下了今天的株高：" + _heightDraft + " 厘米");
+            }
         }
 
         private void DrawBalconyJournal()
@@ -1799,6 +1937,25 @@ namespace GameSample.MicroGarden.Unity
             GUILayout.Label("阳台见闻", _styleSectionHeader);
             DrawVisitorEntry(_beeIcon, "访花小蜂", save.beeSeenDate, "开花期的白天，留意花朵旁。");
             DrawVisitorEntry(_mothIcon, "窗边飞蛾", save.mothSeenDate, "傍晚以后，看看窗边。");
+            GUILayout.Space(12f);
+            GUILayout.Label("植株高度", _styleSectionHeader);
+            var marks = save.heightMarks;
+            if (marks == null || marks.Count == 0)
+            {
+                GUILayout.Label("点盆边的「量株高」，把青线拖到叶尖，松手即可记下第一次测量。", _styleSmallBrown);
+            }
+            else
+            {
+                var latest = marks[marks.Count - 1];
+                GUILayout.Label(latest.centimeters + " 厘米  ·  测于 " + latest.date, _styleSmallBrown);
+            }
+            if (marks != null && marks.Count >= 2)
+            {
+                int change = marks[marks.Count - 1].centimeters - marks[0].centimeters;
+                string growth = change > 0 ? "长了 " + change + " 厘米"
+                    : change == 0 ? "高度相同" : "比第一次低了 " + (-change) + " 厘米";
+                GUILayout.Label("从第一道线到最近一次测量，" + growth + "。", _styleSmallBrown);
+            }
             GUILayout.Space(12f);
             GUILayout.Label("第一颗番茄", _styleSectionHeader);
             if (string.IsNullOrEmpty(save.firstHarvestDate))
@@ -1850,7 +2007,8 @@ namespace GameSample.MicroGarden.Unity
             for (int i = records.Count - 1; i >= 0; i--)
             {
                 var card = records[i];
-                if (!_game.IsReadyForFollowUp(card)) continue;
+                if (!_game.IsReadyForFollowUp(card) || (_focusedReminder != null && card != _focusedReminder)) continue;
+                DrawReminderEditor(card);
                 GUILayout.Label("回诊 · " + card.date + "  " + card.title, _styleSectionHeader);
                 var symptom = card.adviceId.StartsWith("yellow") ? EmergencySymptom.YellowLeaf : EmergencySymptom.Wilt;
                 foreach (var option in _game.Assistant.GetOptions(symptom))
@@ -1867,6 +2025,7 @@ namespace GameSample.MicroGarden.Unity
                     {
                         if (GUILayout.Button(result, _styleActionBtn, GUILayout.Height(44f)))
                         {
+                            card.reminder = string.Empty;
                             card.followUp = result;
                             card.followUpDate = DateTime.Now.ToString("yyyy-MM-dd");
                             _game.Save();
@@ -1875,6 +2034,36 @@ namespace GameSample.MicroGarden.Unity
                     GUILayout.EndHorizontal();
                 }
                 GUILayout.Space(10f);
+            }
+        }
+
+        private void DrawReminderEditor(EmergencyTaskSaveData card)
+        {
+            if (_focusedReminder == card && GUILayout.Button("返回全部回诊卡", _styleLinkBtn))
+                _focusedReminder = null;
+            if (!string.IsNullOrEmpty(card.reminder))
+                GUILayout.Label("盆沿纸条 · " + card.reminder, _styleSmallBrown);
+            if (_editingReminder == card)
+            {
+                _reminderDraft = GUILayout.TextField(_reminderDraft, 48, GUILayout.Height(42f));
+                if (GUILayout.Button("夹到盆沿", _styleActionBtn) && !string.IsNullOrWhiteSpace(_reminderDraft))
+                {
+                    card.reminder = _reminderDraft.Trim();
+                    _game.Save();
+                    _editingReminder = null;
+                }
+            }
+            else if (string.IsNullOrEmpty(card.followUp) && GUILayout.Button(
+                string.IsNullOrEmpty(card.reminder) ? "给明天夹张纸条" : "改写纸条", _styleLinkBtn))
+            {
+                _editingReminder = card;
+                _reminderDraft = string.IsNullOrEmpty(card.reminder) ? "明天看看最下面那片叶子" : card.reminder;
+            }
+            if (!string.IsNullOrEmpty(card.reminder) && GUILayout.Button("取下纸条", _styleLinkBtn))
+            {
+                card.reminder = string.Empty;
+                _editingReminder = null;
+                _game.Save();
             }
         }
 
@@ -1914,7 +2103,7 @@ namespace GameSample.MicroGarden.Unity
                 _currentAdvice = null;
                 PlantStageView view = GetPlantStageView();
                 if (view != null) view.SetHealthStatus(PlantHealthStatus.Wilted);
-                ShowToast("🥀 番茄叶片出现萎蔫脱水！");
+                ShowToast("🥀 叶片有些萎蔫，先摸摸盆土。");
             }
             GUI.backgroundColor = oldBg;
             GUILayout.EndHorizontal();
@@ -1939,6 +2128,19 @@ namespace GameSample.MicroGarden.Unity
                 for (int i = 0; i < options.Count; i++)
                 {
                     EmergencyOption opt = options[i];
+                    if (_symptom == EmergencySymptom.Wilt && opt.Id == "wilt_wet") continue;
+                    if (_symptom == EmergencySymptom.Wilt && opt.Id == "wilt_dry")
+                    {
+                        if (GUILayout.Button("去盆边摸摸土", _styleActionBtn, GUILayout.Height(48f)))
+                        {
+                            _inspectWiltSoil = true;
+                            _notebookOpen = _wateringSelected = _rulerOpen = false;
+                            ShowToast("点一下花盆前沿内侧的土面");
+                        }
+                        if (_currentAdvice != null && _selectedOptionId != "wilt_unsure")
+                            GUILayout.Label(_selectedOptionId == "wilt_wet" ? "刚才摸到：仍湿" : "刚才摸到：偏干", _styleSmallBrown);
+                        continue;
+                    }
                     bool sel = _selectedOptionId == opt.Id;
                     GUI.backgroundColor = sel ? TealLightColor : Color.white;
                     if (GUILayout.Button(opt.Label, _styleActionBtn, GUILayout.Height(48f)))
@@ -2124,6 +2326,9 @@ namespace GameSample.MicroGarden.Unity
             _texArrowNext = Resources.Load<Texture2D>("MicroGarden/Art/Calendar/ArrowNext");
             _texWateringCan = Resources.Load<Texture2D>("MicroGarden/Art/Tools/WateringCan");
             _texPruner = Resources.Load<Texture2D>("MicroGarden/Art/Tools/Pruner");
+            _texRake = Resources.Load<Texture2D>("MicroGarden/Art/Tools/Rake");
+            _wetSoil = Resources.Load<Texture2D>("MicroGarden/Art/Plant/SoilWet");
+            _drySoil = Resources.Load<Texture2D>("MicroGarden/Art/Plant/SoilDry");
             _texTrowel = Resources.Load<Texture2D>("MicroGarden/Art/Tools/Trowel");
             _texSprayer = Resources.Load<Texture2D>("MicroGarden/Art/Tools/Sprayer");
             _texWaterDrop = Resources.Load<Texture2D>("MicroGarden/Art/Fx/WaterDrop");
@@ -2148,13 +2353,14 @@ namespace GameSample.MicroGarden.Unity
             _stylePageInfo.alignment = TextAnchor.MiddleCenter;
 
             // 侧边书签标签
-            _styleTabNormal = MakeArtButton(17, Color.white, _texButton);
-            _styleTabNormal.padding = new RectOffset(4, 4, 10, 10);
-            _styleTabActive = MakeArtButton(18, Color.white, _texButton);
-            _styleTabActive.padding = new RectOffset(4, 4, 10, 10);
+            _styleTabNormal = MakeLabel(19, InkDark, FontStyle.Normal, false);
+            _styleTabNormal.alignment = TextAnchor.MiddleCenter;
+            _styleTabActive = new GUIStyle(_styleTabNormal) { fontStyle = FontStyle.Bold };
 
             // 任务操作大按钮（通用）
             _styleActionBtn = MakeArtButton(18, InkDark, _texButton);
+            _controlCaption = MakeLabel(21, InkDark, FontStyle.Bold, false);
+            _controlCaption.alignment = TextAnchor.MiddleCenter;
 
             // 任务操作大按钮（亮眼暖橙）
             _styleActionBtnOrange = MakeArtButton(19, Color.white, _texButton);
@@ -2271,6 +2477,13 @@ namespace GameSample.MicroGarden.Unity
             }
         }
 
+        private Vector2 SoilPixelToLayout(SpriteRenderer renderer, Sprite sprite, float x, float y)
+        {
+            Vector2 pixel = Vector2.Scale(new Vector2(x / 640f, 1f - y / 640f), sprite.rect.size);
+            return ScreenToLayout(_camera.WorldToScreenPoint(renderer.transform.TransformPoint(
+                (pixel - sprite.pivot) / sprite.pixelsPerUnit)));
+        }
+
         private void DrawWateringGesture()
         {
             if (_notebookOpen)
@@ -2279,13 +2492,38 @@ namespace GameSample.MicroGarden.Unity
                 _wateringStart = -1f;
                 return;
             }
-            if (!_wateringSelected && Time.unscaledTime >= _soilWetUntil) return;
-            Vector2 leaves, soil;
-            GetPlantScreenPos(out leaves, out soil);
-            Rect patch = new Rect(soil.x - 38f, soil.y - 4f, 76f, 8f);
-            Fill(patch, new Color(0.32f, 0.20f, 0.12f, 0.78f));
-            if (!_wateringSelected) return;
-            Rect target = new Rect(soil.x - 68f, soil.y - 52f, 136f, 104f);
+            var plant = GetPlantStageView();
+            var renderer = plant != null ? plant.GetComponent<SpriteRenderer>() : null;
+            if (renderer == null || renderer.sprite == null || _camera == null) return;
+            var sprite = renderer.sprite;
+            // Exposed soil in front of the stem, shared by the four 640px plant illustrations.
+            Vector2 tl = SoilPixelToLayout(renderer, sprite, 230f, 439f);
+            Vector2 br = SoilPixelToLayout(renderer, sprite, 408f, 489f);
+            Rect patch = Rect.MinMaxRect(tl.x, tl.y, br.x, br.y);
+            Texture2D surface = _game.SoilIsWet ? _wetSoil : _drySoil;
+            if (surface != null) GUI.DrawTexture(patch, surface);
+            Rect target = Rect.MinMaxRect(tl.x - 5f, tl.y - 12f, br.x + 5f, br.y + 5f);
+            if (!_wateringSelected)
+            {
+                Event tap = Event.current;
+                if (!_rulerOpen && tap.type == EventType.MouseDown && tap.button == 0
+                    && target.Contains(tap.mousePosition) && !_reminderBounds.Contains(tap.mousePosition)
+                    && !_rulerBounds.Contains(tap.mousePosition))
+                {
+                    bool wet = _game.SoilIsWet;
+                    if (_inspectWiltSoil)
+                    {
+                        _inspectWiltSoil = false;
+                        OpenEmergencyTab();
+                        _symptom = EmergencySymptom.Wilt;
+                        _selectedOptionId = wet ? "wilt_wet" : "wilt_dry";
+                        _currentAdvice = _game.Assistant.GetAdvice(_symptom, _selectedOptionId);
+                    }
+                    ShowToast(wet ? "摸了摸盆土：仍湿" : "摸了摸盆土：偏干");
+                    tap.Use();
+                }
+                return;
+            }
             GUI.Label(new Rect(target.x, target.y - 24f, 180f, 36f), "按住盆土浇水", _styleSmallBrown);
             Event evt = Event.current;
             if (evt.type == EventType.MouseDown && evt.button == 0 && target.Contains(evt.mousePosition))
@@ -2295,7 +2533,7 @@ namespace GameSample.MicroGarden.Unity
             }
             if (_wateringStart < 0f) return;
             float progress = Mathf.Clamp01(Time.unscaledTime - _wateringStart);
-            Fill(new Rect(patch.x, patch.y, patch.width * progress, patch.height), TealColor);
+            Fill(new Rect(patch.x, patch.yMax, patch.width * progress, 3f), TealColor);
             if (evt.type == EventType.MouseDrag && !target.Contains(evt.mousePosition))
             {
                 _wateringStart = -1f;
@@ -2307,7 +2545,6 @@ namespace GameSample.MicroGarden.Unity
                 if (progress >= 1f && target.Contains(evt.mousePosition))
                 {
                     _wateringSelected = false;
-                    _soilWetUntil = Time.unscaledTime + 4f;
                     _game.Water();
                     TaskInstance rescue = _game.GetTodayAdviceTask("wilt_dry");
                     if (rescue != null && rescue.Status != TaskStatus.Completed)
@@ -2319,9 +2556,22 @@ namespace GameSample.MicroGarden.Unity
             }
         }
 
+        private void DrawWoodPlaque(Rect rect, string caption)
+        {
+            if (_texButton != null) GUI.DrawTexture(rect, _texButton, ScaleMode.StretchToFill);
+            else Fill(rect, PaperColor);
+            GUI.Label(rect, caption, _controlCaption);
+        }
+
+        private bool DrawPaperButton(Rect rect, string caption)
+        {
+            DrawWoodPlaque(rect, caption);
+            return GUI.Button(rect, GUIContent.none, GUIStyle.none);
+        }
+
         private Rect GetRightControlsRect()
         {
-            return new Rect(_layoutSize.x - 186f - 16f, 16f, 186f, 330f);
+            return new Rect(_layoutSize.x - 272f - 16f, 16f, 272f, 402f);
         }
 
         private Rect GetToolBarRect()

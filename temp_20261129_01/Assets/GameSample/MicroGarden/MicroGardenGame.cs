@@ -193,9 +193,18 @@ namespace GameSample.MicroGarden
             return _taskManager.GetTodayTasks();
         }
 
+        public bool SoilIsWet => _save.soilWetThroughDay > TodayIndex;
+
         public void Water()
         {
+            if (!_save.planted || _calendar == null) return;
+            _save.soilWetThroughDay = TodayIndex + 2;
             Trigger(MicroGardenEventIds.Water);
+        }
+
+        public void LoosenSoil()
+        {
+            Trigger(MicroGardenEventIds.LoosenSoil);
         }
 
         public void Observe()

@@ -39,7 +39,7 @@ namespace GameSample.MicroGarden
             new TaskSeed(8, "观察新叶", "数一数新叶数量，记录茎粗变化。", MicroGardenEventIds.Observe, 7),
             new TaskSeed(9, "浇水", "{careTime}浇水，保持土壤微湿不积水。", MicroGardenEventIds.Water, 6),
             new TaskSeed(10, "第一次追肥", "均衡肥按 1/2 浓度沿盆边施入，避免沾叶。", MicroGardenEventIds.Fertilize, 9),
-            new TaskSeed(11, "松土与查虫", "轻松表土，翻看叶背是否有蚜虫、白粉虱。", MicroGardenEventIds.Observe, 10),
+            new TaskSeed(11, "松土与查虫", "轻松表土，翻看叶背是否有蚜虫、白粉虱。", MicroGardenEventIds.LoosenSoil, 10),
             new TaskSeed(12, "绑蔓 / 插支架", "插 1.2m 支架，用软绳 8 字绑蔓，留出生长空间。", 0, 11),
             new TaskSeed(13, "浇水", "{careTime}浇水，绑蔓后检查是否勒伤茎秆。", MicroGardenEventIds.Water, 12),
             new TaskSeed(14, "摘侧芽", "抹掉主茎与叶腋间的侧芽，集中养分。", MicroGardenEventIds.Prune, 13),

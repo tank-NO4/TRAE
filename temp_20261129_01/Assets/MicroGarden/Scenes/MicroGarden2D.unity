@@ -12333,7 +12333,7 @@ MonoBehaviour:
   skyRenderer: {fileID: 79391027}
   wallRenderer: {fileID: 0}
   targetCamera: {fileID: 477612259}
-  useSystemTime: 1
+  useSystemTime: 0
   rayRotationSpeed: 12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
