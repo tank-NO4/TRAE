@@ -4,10 +4,14 @@ using UnityEngine;
 namespace MicroGarden.Scene
 {
     /// <summary>
-    /// 2D 阳台的太阳“早 / 中 / 晚”变化：
-    /// 太阳沿弧线移动，颜色由暖橙 → 明亮黄 → 落日橙，同时改变天空与墙面色调。
-    /// 夜间（20:00 - 6:00）切换为冷色月光。
+    /// 2D 阳台的太阳日升日落动态特效：
+    /// 1. 晨曦日出（朝霞粉橙、晨光渐明、阳光低照）
+    /// 2. 正午烈日（璀璨金黄、天蓝如洗、光芒盛放并缓缓旋转）
+    /// 3. 暮色日落（浓郁晚霞橘红、落日斜阳、晚风余晖）
+    /// 4. 静谧月夜（银白月光、幽蓝夜空）
+    /// 支持系统时间跟随，也支持快捷键（1日出、2正午、3日落、4月夜、0系统时间）或UI一键切换！
     /// </summary>
+    [DisallowMultipleComponent]
     public sealed class SunCycle : MonoBehaviour
     {
         public SpriteRenderer sunRenderer;
@@ -17,44 +21,141 @@ namespace MicroGarden.Scene
         public Camera targetCamera;
         public bool useSystemTime = true;
 
+        [Header("光芒旋转速度")]
+        public float rayRotationSpeed = 12f;
+
+        // 目标状态与平滑过渡
+        private Vector3 _targetSunPos = new Vector3(-6.4f, 2.85f, 0f);
+        private Color _targetSunColor = new Color(1f, 0.72f, 0.36f);
+        private Color _targetSkyColor = new Color(0.84f, 0.9f, 0.96f);
+        private Color _targetWallColor = new Color(1f, 0.97f, 0.9f);
+        private float _targetSunScale = 1f;
+
+        private Vector3 _currentSunPos;
+        private Color _currentSunColor;
+        private Color _currentSkyColor;
+        private Color _currentWallColor;
+        private float _currentSunScale = 1f;
+
+        private float _rayRotationAngle = 0f;
         private int _lastMinute = -1;
+        private bool _initialized = false;
+
+        // 当前虚拟时刻（联动时钟 GardenClock）
+        private int _currentHour = 12;
+        private int _currentMinute = 0;
+        private float _virtualSecondTimer = 0f;
+
+        public int CurrentHour => _currentHour;
+        public int CurrentMinute => _currentMinute;
+
+        /// <summary>
+        /// 获取当前的太阳联动时间（时、分、秒）。
+        /// 系统时间模式下跟随真实时钟；快捷时间模式下由太阳时刻与平滑秒数驱动。
+        /// </summary>
+        public void GetCurrentTime(out int hour, out int minute, out int second)
+        {
+            if (useSystemTime)
+            {
+                DateTime now = DateTime.Now;
+                hour = now.Hour;
+                minute = now.Minute;
+                second = now.Second;
+            }
+            else
+            {
+                hour = _currentHour;
+                minute = _currentMinute;
+                second = Mathf.Clamp((int)_virtualSecondTimer, 0, 59);
+            }
+        }
+
+        private void Start()
+        {
+            _currentSunPos = _targetSunPos;
+            _currentSunColor = _targetSunColor;
+            _currentSkyColor = _targetSkyColor;
+            _currentWallColor = _targetWallColor;
+
+            if (useSystemTime)
+            {
+                DateTime now = DateTime.Now;
+                Apply(now.Hour, now.Minute, true);
+            }
+            else
+            {
+                Apply(12, 0, true);
+            }
+
+            _initialized = true;
+        }
 
         private void Update()
         {
             HandleHotkeys();
 
-            if (!useSystemTime)
+            // 时间驱动
+            if (useSystemTime)
             {
-                return;
+                DateTime now = DateTime.Now;
+                _currentHour = now.Hour;
+                _currentMinute = now.Minute;
+                int minute = now.Hour * 60 + now.Minute;
+                if (minute != _lastMinute)
+                {
+                    _lastMinute = minute;
+                    Apply(now.Hour, now.Minute, false);
+                }
+            }
+            else
+            {
+                // 虚拟时间平滑推进（秒与分自然走动）
+                _virtualSecondTimer += Time.deltaTime;
+                if (_virtualSecondTimer >= 60f)
+                {
+                    _virtualSecondTimer -= 60f;
+                    _currentMinute++;
+                    if (_currentMinute >= 60)
+                    {
+                        _currentMinute = 0;
+                        _currentHour = (_currentHour + 1) % 24;
+                    }
+                    Apply(_currentHour, _currentMinute, false);
+                }
             }
 
-            DateTime now = DateTime.Now;
-            int minute = now.Hour * 60 + now.Minute;
-            if (minute == _lastMinute)
-            {
-                return;
-            }
+            // 平滑插值动画（使得日出/正午/日落切换如丝般顺滑自然）
+            float lerpSpeed = 4f * Time.deltaTime;
+            _currentSunPos = Vector3.Lerp(_currentSunPos, _targetSunPos, lerpSpeed);
+            _currentSunColor = Color.Lerp(_currentSunColor, _targetSunColor, lerpSpeed);
+            _currentSkyColor = Color.Lerp(_currentSkyColor, _targetSkyColor, lerpSpeed);
+            _currentWallColor = Color.Lerp(_currentWallColor, _targetWallColor, lerpSpeed);
+            _currentSunScale = Mathf.Lerp(_currentSunScale, _targetSunScale, lerpSpeed);
 
-            _lastMinute = minute;
-            Apply(now.Hour, now.Minute);
+            // 光芒持续缓缓旋转
+            _rayRotationAngle = (_rayRotationAngle + rayRotationSpeed * Time.deltaTime) % 360f;
+
+            // 渲染呈现
+            RenderSunState();
         }
 
         private void HandleHotkeys()
         {
             if (Input.GetKeyDown(KeyCode.Alpha1))
             {
-                useSystemTime = false;
-                Apply(8, 0);
+                SetMorning();
             }
             else if (Input.GetKeyDown(KeyCode.Alpha2))
             {
-                useSystemTime = false;
-                Apply(12, 0);
+                SetNoon();
             }
             else if (Input.GetKeyDown(KeyCode.Alpha3))
             {
-                useSystemTime = false;
-                Apply(18, 0);
+                SetSunset();
+            }
+            else if (Input.GetKeyDown(KeyCode.Alpha4))
+            {
+                SetNight();
             }
             else if (Input.GetKeyDown(KeyCode.Alpha0))
             {
@@ -63,46 +164,136 @@ namespace MicroGarden.Scene
             }
         }
 
-        /// <summary>按指定时刻刷新太阳、光芒、天空与墙面颜色。</summary>
-        public void Apply(int hour, int minute)
+        public void SetMorning()
         {
-            float time = hour + minute / 60f;
-            if (time < 6f || time >= 20f)
+            useSystemTime = false;
+            _virtualSecondTimer = 0f;
+            Apply(7, 30, false);
+        }
+
+        public void SetNoon()
+        {
+            useSystemTime = false;
+            _virtualSecondTimer = 0f;
+            Apply(12, 0, false);
+        }
+
+        public void SetSunset()
+        {
+            useSystemTime = false;
+            _virtualSecondTimer = 0f;
+            Apply(18, 15, false);
+        }
+
+        public void SetNight()
+        {
+            useSystemTime = false;
+            _virtualSecondTimer = 0f;
+            Apply(22, 0, false);
+        }
+
+        /// <summary>
+        /// 自定义设置当前时刻（如 8 点 30 分），同步驱动太阳与时钟
+        /// </summary>
+        public void SetTime(int hour, int minute)
+        {
+            useSystemTime = false;
+            _virtualSecondTimer = 0f;
+            Apply(hour, minute, false);
+        }
+
+        /// <summary>
+        /// 按指定时刻计算太阳轨迹、天空色彩与光芒特性
+        /// </summary>
+        public void Apply(int hour, int minute, bool instant = false)
+        {
+            _currentHour = Mathf.Clamp(hour, 0, 23);
+            _currentMinute = Mathf.Clamp(minute, 0, 59);
+            float time = _currentHour + _currentMinute / 60f;
+
+            if (time < 5.5f || time >= 20.5f)
             {
-                ApplyNight();
-                return;
+                ApplyNightInternal();
+            }
+            else
+            {
+                ApplyDayInternal(time);
             }
 
-            float t = Mathf.Clamp01((time - 6f) / 14f);
+            if (instant || !_initialized)
+            {
+                _currentSunPos = _targetSunPos;
+                _currentSunColor = _targetSunColor;
+                _currentSkyColor = _targetSkyColor;
+                _currentWallColor = _targetWallColor;
+                _currentSunScale = _targetSunScale;
+            }
+        }
+
+        private void ApplyDayInternal(float time)
+        {
+            // 归一化白天时间进程：0.0 (5:30 清晨) -> 0.5 (12:00 正午) -> 1.0 (20:30 黄昏落日)
+            float t = Mathf.Clamp01((time - 5.5f) / 15f);
+
+            // 太阳运行弧度曲线（抛物线天穹轨迹）
             float arc = Mathf.Sin(t * Mathf.PI);
 
-            Vector3 sunPosition = new Vector3(Mathf.Lerp(-6.4f, 3.8f, t), 2.85f + arc * 1.5f, 0f);
-            Color sunColor = Gradient(new Color(1f, 0.72f, 0.36f), new Color(1f, 0.93f, 0.52f),
-                new Color(1f, 0.5f, 0.26f), t);
-            Color skyColor = Gradient(new Color(0.84f, 0.9f, 0.96f), new Color(0.72f, 0.86f, 0.96f),
-                new Color(0.94f, 0.66f, 0.5f), t);
-            Color wallColor = Gradient(new Color(1f, 0.97f, 0.9f), Color.white, new Color(1f, 0.9f, 0.78f), t);
+            // 1. 太阳位置：从左上方朝霞位置移动至天顶，再滑落至右侧栏杆地平线
+            _targetSunPos = new Vector3(Mathf.Lerp(-6.5f, 4.2f, t), 2.5f + arc * 2.2f, 0f);
 
-            ApplyState(sunPosition, sunColor, skyColor, wallColor);
+            // 2. 太阳颜色：
+            // 日出：柔美暖粉橙 (#FFA56E)
+            // 中午：耀眼纯净金黄白 (#FFF7C6)
+            // 日落：炽烈晚霞绯红 (#FF5226)
+            Color dawnSun = new Color(1f, 0.68f, 0.42f, 1f);
+            Color noonSun = new Color(1f, 0.96f, 0.72f, 1f);
+            Color duskSun = new Color(1f, 0.38f, 0.18f, 1f);
+            _targetSunColor = Gradient3(dawnSun, noonSun, duskSun, t);
+
+            // 3. 天空颜色：
+            // 日出：晨光粉蓝朝霞 (#E2D2F2 -> #B4DCF8)
+            // 中午：通透明澈晴空蓝 (#72BCF6)
+            // 日落：漫天晚霞橙红金紫 (#F87C4A -> #A25268)
+            Color dawnSky = new Color(0.86f, 0.82f, 0.94f, 1f);
+            Color noonSky = new Color(0.56f, 0.80f, 0.96f, 1f);
+            Color duskSky = new Color(0.96f, 0.52f, 0.34f, 1f);
+            _targetSkyColor = Gradient3(dawnSky, noonSky, duskSky, t);
+
+            // 4. 阳台墙面光照反射：
+            Color dawnWall = new Color(1f, 0.94f, 0.88f, 1f);
+            Color noonWall = Color.white;
+            Color duskWall = new Color(1f, 0.86f, 0.76f, 1f);
+            _targetWallColor = Gradient3(dawnWall, noonWall, duskWall, t);
+
+            // 5. 太阳大小脉动：正午太阳更炽盛饱满
+            _targetSunScale = 1f + arc * 0.18f;
         }
 
-        private void ApplyNight()
+        private void ApplyNightInternal()
         {
-            ApplyState(new Vector3(0f, 4.2f, 0f), new Color(0.88f, 0.92f, 1f),
-                new Color(0.14f, 0.19f, 0.32f), new Color(0.78f, 0.8f, 0.9f));
+            // 月夜：高悬中天，柔和银蓝冷色
+            _targetSunPos = new Vector3(0.5f, 4.4f, 0f);
+            _targetSunColor = new Color(0.88f, 0.93f, 1f, 0.95f);
+            _targetSkyColor = new Color(0.12f, 0.16f, 0.28f, 1f);
+            _targetWallColor = new Color(0.72f, 0.76f, 0.88f, 1f);
+            _targetSunScale = 0.92f;
         }
 
-        private void ApplyState(Vector3 sunPosition, Color sunColor, Color skyColor, Color wallColor)
+        private void RenderSunState()
         {
+            // 太阳主体渲染
             if (sunRenderer != null)
             {
-                sunRenderer.transform.localPosition = sunPosition;
-                sunRenderer.color = sunColor;
+                sunRenderer.transform.localPosition = _currentSunPos;
+                sunRenderer.transform.localScale = Vector3.one * _currentSunScale;
+                sunRenderer.color = _currentSunColor;
             }
 
+            // 太阳光芒渲染（8 道光芒围绕太阳缓慢旋转）
             if (rayTransforms != null)
             {
-                for (int i = 0; i < rayTransforms.Length; i++)
+                int rayCount = rayTransforms.Length;
+                for (int i = 0; i < rayCount; i++)
                 {
                     Transform ray = rayTransforms[i];
                     if (ray == null)
@@ -110,36 +301,43 @@ namespace MicroGarden.Scene
                         continue;
                     }
 
-                    float angle = i * 45f;
+                    float angle = (i * (360f / rayCount) + _rayRotationAngle) % 360f;
                     double radian = angle * Math.PI / 180.0;
-                    ray.localPosition = sunPosition + new Vector3((float)Math.Sin(radian) * 1.3f,
-                        (float)Math.Cos(radian) * 1.3f, 0f);
+                    float dist = 1.35f * _currentSunScale;
+
+                    ray.localPosition = _currentSunPos + new Vector3((float)Math.Sin(radian) * dist,
+                        (float)Math.Cos(radian) * dist, 0f);
                     ray.localEulerAngles = new Vector3(0f, 0f, -angle);
+
                     SpriteRenderer rayRenderer = ray.GetComponent<SpriteRenderer>();
                     if (rayRenderer != null)
                     {
-                        rayRenderer.color = sunColor;
+                        Color rayColor = _currentSunColor;
+                        rayColor.a = 0.85f;
+                        rayRenderer.color = rayColor;
                     }
                 }
             }
 
+            // 天空背景与相机底色
             if (skyRenderer != null)
             {
-                skyRenderer.color = skyColor;
+                skyRenderer.color = _currentSkyColor;
             }
 
             if (targetCamera != null)
             {
-                targetCamera.backgroundColor = skyColor;
+                targetCamera.backgroundColor = _currentSkyColor;
             }
 
+            // 墙面环境光反射
             if (wallRenderer != null)
             {
-                wallRenderer.color = wallColor;
+                wallRenderer.color = _currentWallColor;
             }
         }
 
-        private static Color Gradient(Color morning, Color noon, Color evening, float t)
+        private static Color Gradient3(Color morning, Color noon, Color evening, float t)
         {
             return t < 0.5f
                 ? Color.Lerp(morning, noon, t * 2f)

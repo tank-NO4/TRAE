@@ -11,6 +11,8 @@ namespace GameSample.MicroGarden
     public sealed class EmergencyTaskSaveData
     {
         public string date = string.Empty;
+        public string followUp;
+        public string followUpDate;
         public string adviceId = string.Empty;
         public string title = string.Empty;
         public string description = string.Empty;
@@ -28,6 +30,10 @@ namespace GameSample.MicroGarden
         public string plantingStartDate = string.Empty;
         public string orientation = string.Empty;
         public string careTime = string.Empty;
+        public string beeSeenDate;
+        public string mothSeenDate;
+        public string firstHarvestDate;
+        public string plantNickname;
         public int assistantQuestionCount;
         public TaskSaveData taskSave;
         public List<EmergencyTaskSaveData> emergencyTasks = new List<EmergencyTaskSaveData>();

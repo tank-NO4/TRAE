@@ -250,6 +250,22 @@ namespace GameSample.MicroGarden
             return completed;
         }
 
+        public bool ForceCompleteTask(string taskId)
+        {
+            if (!_save.planted || _calendar == null)
+            {
+                return false;
+            }
+
+            bool completed = _taskManager.ForceCompleteTask(taskId);
+            if (completed)
+            {
+                Save();
+            }
+
+            return completed;
+        }
+
         public bool UndoTask(string taskId)
         {
             if (!_save.planted || _calendar == null)
@@ -270,6 +286,33 @@ namespace GameSample.MicroGarden
         {
             _save.assistantQuestionCount++;
             return _assistant.Answer(question);
+        }
+
+        public void AdvanceDay()
+        {
+            if (_calendar == null) return;
+            SetDayIndex(_calendar.DayIndex + 1);
+        }
+
+        public void PreviousDay()
+        {
+            if (_calendar == null) return;
+            SetDayIndex(_calendar.DayIndex - 1);
+        }
+
+        public void SetDayIndex(int targetDayIndex)
+        {
+            if (_calendar == null) return;
+            targetDayIndex = Math.Max(0, targetDayIndex);
+            DateTime newStartDate = _time.Now.Date.AddDays(-targetDayIndex);
+            string dateStr = newStartDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            _save.plantingStartDate = dateStr;
+            if (_save.taskSave != null)
+            {
+                _save.taskSave.plantingStartDate = dateStr;
+            }
+            StartPlanting(newStartDate, _save.careTime, true);
+            Save();
         }
 
         /// <summary>今天是否仍在 28 天计划内（用于“加到今天”）。</summary>
@@ -373,7 +416,7 @@ namespace GameSample.MicroGarden
             return true;
         }
 
-        private TaskInstance GetTodayAdviceTask(string adviceId)
+        internal TaskInstance GetTodayAdviceTask(string adviceId)
         {
             if (_calendar == null || string.IsNullOrEmpty(adviceId))
             {
@@ -382,6 +425,13 @@ namespace GameSample.MicroGarden
 
             string dateText = _calendar.GetDate(_calendar.DayIndex).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             return _taskManager.GetTask(BuildEmergencyTaskId(dateText, adviceId));
+        }
+
+        public bool IsReadyForFollowUp(EmergencyTaskSaveData record)
+        {
+            if (record == null) return false;
+            var task = _taskManager.GetTask(BuildEmergencyTaskId(record.date, record.adviceId));
+            return task != null && task.Status == TaskStatus.Completed;
         }
 
         private static string BuildEmergencyTaskId(string dateText, string adviceId)
@@ -429,6 +479,7 @@ namespace GameSample.MicroGarden
 
             if (restore && _save.taskSave != null)
             {
+                _save.taskSave.plantingStartDate = startDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
                 _taskManager.ApplySaveData(_save.taskSave);
             }
 

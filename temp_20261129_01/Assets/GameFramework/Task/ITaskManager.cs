@@ -24,6 +24,9 @@ namespace GameFramework.Task
         /// <summary>手动勾选/完成。手动任务直接置为完成，事件任务需进度达标。</summary>
         bool TryCompleteTask(string taskId);
 
+        /// <summary>强制完成任务（用于用户在UI中直接打理或点击小工具完成，绕过前置未解锁限制）。</summary>
+        bool ForceCompleteTask(string taskId);
+
         /// <summary>撤销勾选（仅对已完成任务生效）。</summary>
         bool UndoTask(string taskId);
 

@@ -261,6 +261,27 @@ namespace GameFramework.Task
             return true;
         }
 
+        public bool ForceCompleteTask(string taskId)
+        {
+            TaskInstance instance = GetTask(taskId);
+            if (instance == null)
+            {
+                return false;
+            }
+
+            if (instance.Status == TaskStatus.Completed)
+            {
+                return true;
+            }
+
+            instance.Progress = instance.Definition.TargetProgress;
+            instance.Status = TaskStatus.Completed;
+            _eventManager.Fire(this,
+                new TaskCompletedEventArgs(instance.Definition.Id, instance.Definition.UnlockDayIndex));
+            CheckPendingCompletions();
+            return true;
+        }
+
         public TaskSaveData GetSaveData()
         {
             TaskSaveData data = new TaskSaveData();
@@ -445,7 +466,7 @@ namespace GameFramework.Task
                 return true;
             }
 
-            return instance.Definition.UnlockDayIndex == Calendar.DayIndex;
+            return instance.Definition.UnlockDayIndex <= Calendar.DayIndex;
         }
 
         private bool AreConditionsMet(TaskInstance instance)
